@@ -10,5 +10,6 @@ runs/tactile-v2-training.*.log
 runs/public-data-cache/
 .venv-public-data/
 artifacts/datasets/tactile-v3-*/
+.worktrees/
 Thumbs.db
 .DS_Store
