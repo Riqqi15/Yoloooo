@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,10 +9,41 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from audit_tactile_validation import boundary_f1, failure_flags  # noqa: E402
+from audit_tactile_validation import (  # noqa: E402
+    boundary_f1,
+    build_audit_row,
+    failure_flags,
+    write_report,
+)
 
 
 class AuditTactileValidationTest(unittest.TestCase):
+    def test_build_row_records_iou_boundary_and_flags(self) -> None:
+        truth = np.zeros((5, 5), dtype=np.uint8)
+        truth[1:4, 1:4] = 255
+        prediction = truth.copy()
+
+        row = build_audit_row(
+            "sample",
+            truth,
+            prediction,
+            score=0.8,
+            latency_ms=12.0,
+        )
+
+        self.assertEqual(row["sample_id"], "sample")
+        self.assertEqual(row["iou"], 1.0)
+        self.assertEqual(row["boundary_f1"], 1.0)
+        self.assertEqual(row["flags"], [])
+
+    def test_write_report_refuses_existing_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_dir:
+            output = Path(temporary_dir) / "report.json"
+            output.write_text("existing", encoding="utf-8")
+
+            with self.assertRaisesRegex(FileExistsError, "already exists"):
+                write_report(output, {"images": []})
+
     def test_boundary_f1_for_identical_masks(self) -> None:
         mask = np.zeros((5, 5), dtype=np.uint8)
         mask[1:4, 1:4] = 255
