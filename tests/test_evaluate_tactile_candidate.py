@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
+import json
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -14,6 +17,7 @@ from evaluate_tactile_candidate import (  # noqa: E402
     select_best_threshold,
     summarize_presence,
     validate_evaluation_manifest,
+    validation_samples,
 )
 
 
@@ -67,6 +71,44 @@ class EvaluateTactileCandidateTest(unittest.TestCase):
                 {"dataset_version": "tactile-v3-public4-station1"},
                 {"dataset_version": "station-tactile-v2"},
             )
+
+    def test_validation_samples_falls_back_to_hash_verified_export(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sample_id = "sample-1"
+            image = np.zeros((4, 4, 3), dtype=np.uint8)
+            exported = root / "validation" / f"{sample_id}.jpg"
+            exported.parent.mkdir()
+            self.assertTrue(cv2.imwrite(str(exported), image))
+
+            import hashlib
+
+            source_sha256 = hashlib.sha256(exported.read_bytes()).hexdigest()
+            manifest = root / "manifest.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "samples": [
+                            {
+                                "sample_id": sample_id,
+                                "source_path": str(root / "missing" / "source.jpg"),
+                                "source_sha256": source_sha256,
+                                "split": "validation",
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            annotations = root / "annotations"
+            annotations.mkdir()
+            (annotations / f"{sample_id}.json").write_text(
+                json.dumps({"tactile": []}), encoding="utf-8"
+            )
+
+            samples = validation_samples(manifest, annotations, exported.parent)
+
+            self.assertEqual(samples[0]["source"], exported)
 
 
 if __name__ == "__main__":

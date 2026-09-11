@@ -118,14 +118,27 @@ def read_binary_mask(path: Path) -> np.ndarray:
     return mask
 
 
-def validation_samples(manifest_path: Path, annotations_dir: Path) -> list[dict[str, Any]]:
+def validation_samples(
+    manifest_path: Path,
+    annotations_dir: Path,
+    validation_images_dir: Path | None = None,
+) -> list[dict[str, Any]]:
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     samples = []
     for row in payload.get("samples", []):
         if row.get("split") != "validation":
             continue
         source = Path(row["source_path"])
-        if not source.is_file() or sha256_file(source) != row.get("source_sha256"):
+        expected_sha256 = row.get("source_sha256")
+        if (not source.is_file() or sha256_file(source) != expected_sha256) and validation_images_dir:
+            matches = [
+                path
+                for path in validation_images_dir.glob(f"{row['sample_id']}.*")
+                if path.is_file() and sha256_file(path) == expected_sha256
+            ]
+            if len(matches) == 1:
+                source = matches[0]
+        if not source.is_file() or sha256_file(source) != expected_sha256:
             raise ValueError(f"validation source missing or hash mismatch: {source}")
         image = cv2.imread(str(source))
         if image is None:
@@ -250,7 +263,14 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     validate_evaluation_manifest(config, training_manifest)
 
     model = YOLO(str(args.candidate_dir / "best.pt"))
-    validation = validation_samples(args.training_manifest, args.annotations_dir)
+    validation_images_dir = args.validation_images_dir or (
+        Path("artifacts/datasets")
+        / str(training_manifest["dataset_version"])
+        / "tactile/images/val"
+    )
+    validation = validation_samples(
+        args.training_manifest, args.annotations_dir, validation_images_dir
+    )
     validation_predictions = infer_samples(
         model, validation, args.imgsz, min(args.confidences)
     )
@@ -316,6 +336,11 @@ def parse_args() -> argparse.Namespace:
         "--annotations-dir",
         type=Path,
         default=Path("data/training/annotations/station-tactile-v2"),
+    )
+    parser.add_argument(
+        "--validation-images-dir",
+        type=Path,
+        help="Hash-verified fallback for validation sources with non-portable paths.",
     )
     parser.add_argument(
         "--protected-manifest",
