@@ -19,7 +19,7 @@ class AuditTactileValidationTest(unittest.TestCase):
         self.assertEqual(boundary_f1(mask, mask, tolerance_px=1), 1.0)
 
     def test_failure_flags_for_missed_positive(self) -> None:
-        self.assertEqual(failure_flags(True, False, None), ["missed_positive"])
+        self.assertEqual(failure_flags(True, False, 0.0), ["missed_positive"])
 
     def test_failure_flags_for_low_iou(self) -> None:
         self.assertEqual(failure_flags(True, True, 0.49), ["low_iou"])
