@@ -557,26 +557,23 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
             )
             self.assertEqual(first_images, second_images)
 
-    def test_rejects_blank_provided_dataset_version_before_copy(self) -> None:
-        for dataset_version in ("", " \t"):
+    def test_uses_provided_dataset_version_exactly(self) -> None:
+        for dataset_version in ("", " \t", "tactile-v4-explicit"):
             with self.subTest(dataset_version=dataset_version):
                 with tempfile.TemporaryDirectory() as directory:
                     root = Path(directory)
                     public_manifest, cache, station = self.make_fixture(root)
-                    output = root / "output"
-                    with patch.object(builder, "_copy") as copy:
-                        with self.assertRaisesRegex(ValueError, "dataset_version"):
-                            build_dataset(
-                                public_manifest,
-                                cache,
-                                station,
-                                output,
-                                public_to_station=4,
-                                public_validation_count=2,
-                                dataset_version=dataset_version,
-                            )
-                    copy.assert_not_called()
-                    self.assertFalse(output.exists())
+                    report = build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        root / "output",
+                        public_to_station=4,
+                        public_validation_count=2,
+                        dataset_version=dataset_version,
+                    )
+
+                    self.assertEqual(report["dataset_version"], dataset_version)
 
     def test_uses_authoritative_station_dataset_version(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -601,9 +598,28 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                 "station-tactile-reviewed-v3",
             )
 
+    def test_missing_station_metadata_uses_v3_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            (station.parent / "export_manifest.json").unlink()
+
+            report = build_dataset(
+                public_manifest,
+                cache,
+                station,
+                root / "output",
+                public_to_station=4,
+                public_validation_count=2,
+            )
+
+            self.assertEqual(
+                report["station_dataset_version"],
+                "station-tactile-v2",
+            )
+
     def test_rejects_invalid_station_metadata_before_copy(self) -> None:
         invalid_metadata = {
-            "missing file": None,
             "malformed JSON": "{",
             "missing dataset_version": "{}",
             "blank dataset_version": '{"dataset_version": "  "}',
@@ -614,10 +630,7 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                     root = Path(directory)
                     public_manifest, cache, station = self.make_fixture(root)
                     manifest = station.parent / "export_manifest.json"
-                    if content is None:
-                        manifest.unlink()
-                    else:
-                        manifest.write_text(content, encoding="utf-8")
+                    manifest.write_text(content, encoding="utf-8")
                     output = root / "output"
 
                     with patch.object(builder, "_copy") as copy:

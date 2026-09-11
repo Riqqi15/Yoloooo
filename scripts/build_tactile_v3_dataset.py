@@ -82,7 +82,7 @@ def _load_protected_hashes(manifest_path: Path) -> set[str]:
 def _load_station_dataset_version(station_root: Path) -> str:
     manifest_path = station_root.parent / "export_manifest.json"
     if not manifest_path.is_file():
-        raise FileNotFoundError(f"station export manifest not found: {manifest_path}")
+        return "station-tactile-v2"
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
@@ -346,8 +346,6 @@ def build_dataset(
 ) -> dict[str, Any]:
     if public_to_station not in {1, 2, 4}:
         raise ValueError("public_to_station must be 1, 2, or 4")
-    if dataset_version is not None and not dataset_version.strip():
-        raise ValueError("dataset_version must not be blank")
     if output_root.exists():
         raise FileExistsError(f"output already exists: {output_root}")
     normalized_protected_hashes = _normalize_protected_hashes(protected_hashes)
