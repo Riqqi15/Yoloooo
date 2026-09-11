@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
+import re
 import shutil
 import sys
 from pathlib import Path, PurePosixPath
@@ -10,6 +12,8 @@ from typing import Any
 
 from acquire_guidetwsi_subset import IMAGE_SUFFIXES
 from model_manifest import sha256_file
+
+SHA256_PATTERN = re.compile(r"[0-9a-fA-F]{64}")
 
 
 def _copy(source: Path, target: Path) -> None:
@@ -42,6 +46,36 @@ def _station_pairs(station_root: Path, split: str) -> list[tuple[Path, Path]]:
     return pairs
 
 
+def _load_protected_hashes(manifest_path: Path) -> set[str]:
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"protected manifest not found: {manifest_path}")
+    try:
+        with manifest_path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle, strict=True)
+            fieldnames = reader.fieldnames or []
+            if "source_sha256" not in fieldnames:
+                raise ValueError("protected manifest missing source_sha256 header")
+            if len(fieldnames) != len(set(fieldnames)):
+                raise ValueError("protected manifest contains duplicate headers")
+            hashes = set()
+            for row_number, row in enumerate(reader, start=2):
+                if None in row:
+                    raise ValueError(
+                        f"protected manifest row {row_number} has unexpected fields"
+                    )
+                source_hash = row.get("source_sha256") or ""
+                if SHA256_PATTERN.fullmatch(source_hash) is None:
+                    raise ValueError(
+                        f"protected manifest row {row_number} has malformed source_sha256"
+                    )
+                hashes.add(source_hash.lower())
+    except csv.Error as error:
+        raise ValueError(f"malformed protected manifest: {error}") from error
+    if not hashes:
+        raise ValueError("protected manifest contains no source_sha256 values")
+    return hashes
+
+
 def build_dataset(
     public_manifest_path: Path,
     public_cache: Path,
@@ -50,11 +84,15 @@ def build_dataset(
     public_to_station: int,
     public_validation_count: int | None = None,
     seed: int = 42,
+    *,
+    dataset_version: str | None = None,
+    protected_hashes: set[str] | None = None,
 ) -> dict[str, Any]:
-    if public_to_station not in {2, 4}:
-        raise ValueError("public_to_station must be 2 or 4")
+    if public_to_station not in {1, 2, 4}:
+        raise ValueError("public_to_station must be 1, 2, or 4")
     if output_root.exists():
         raise FileExistsError(f"output already exists: {output_root}")
+    protected_hashes = {value.lower() for value in protected_hashes or set()}
     public_manifest = json.loads(public_manifest_path.read_text(encoding="utf-8"))
     public = sorted(
         public_manifest["samples"],
@@ -82,7 +120,10 @@ def build_dataset(
             for sample in samples:
                 image = _cache_path(public_cache, sample["image_cache_key"])
                 label = _cache_path(public_cache, sample["label_cache_key"])
-                if sha256_file(image) != sample["image_sha256"]:
+                image_hash = sha256_file(image)
+                if image_hash in protected_hashes:
+                    raise ValueError(f"protected sample: {sample['sample_id']}")
+                if image_hash != sample["image_sha256"]:
                     raise ValueError(f"public image hash mismatch: {sample['sample_id']}")
                 if sha256_file(label) != sample["label_sha256"]:
                     raise ValueError(f"public label hash mismatch: {sample['sample_id']}")
@@ -97,11 +138,15 @@ def build_dataset(
         )
         for index in range(station_needed):
             image, label = ranked_station[index % len(ranked_station)]
+            if sha256_file(image) in protected_hashes:
+                raise ValueError(f"protected sample: {image.stem}")
             name = f"station-{index:04d}-{image.stem}"
             _copy(image, output_root / "images" / "train" / f"{name}{image.suffix.lower()}")
             _copy(label, output_root / "labels" / "train" / f"{name}.txt")
             records.append({"split": "train", "source": "station", "sample_id": image.stem})
         for image, label in station_validation:
+            if sha256_file(image) in protected_hashes:
+                raise ValueError(f"protected sample: {image.stem}")
             name = f"station-{image.stem}"
             _copy(image, output_root / "images" / "val" / f"{name}{image.suffix.lower()}")
             _copy(label, output_root / "labels" / "val" / f"{name}.txt")
@@ -114,9 +159,12 @@ def build_dataset(
         )
         report = {
             "manifest_version": 1,
-            "dataset_version": f"tactile-v3-public{public_to_station}-station1",
+            "dataset_version": dataset_version
+            if dataset_version is not None
+            else f"tactile-v3-public{public_to_station}-station1",
             "public_dataset_version": public_manifest["dataset_version"],
             "station_dataset_version": "station-tactile-v2",
+            "excluded_source_policy": "source registry exclusions preserved",
             "selection_seed": seed,
             "public_to_station": public_to_station,
             "summary": {
@@ -155,15 +203,22 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--manifest-output", type=Path, required=True)
-    parser.add_argument("--public-to-station", type=int, choices=(2, 4), required=True)
+    parser.add_argument("--public-to-station", type=int, choices=(1, 2, 4), required=True)
     parser.add_argument("--public-validation-count", type=int)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--dataset-version")
+    parser.add_argument("--protected-manifest", type=Path)
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
     try:
+        protected_hashes = (
+            _load_protected_hashes(args.protected_manifest)
+            if args.protected_manifest
+            else None
+        )
         report = build_dataset(
             args.public_manifest,
             args.public_cache,
@@ -172,6 +227,8 @@ def main() -> int:
             args.public_to_station,
             args.public_validation_count,
             args.seed,
+            dataset_version=args.dataset_version,
+            protected_hashes=protected_hashes,
         )
         args.manifest_output.parent.mkdir(parents=True, exist_ok=True)
         temporary = args.manifest_output.with_suffix(".json.tmp")
