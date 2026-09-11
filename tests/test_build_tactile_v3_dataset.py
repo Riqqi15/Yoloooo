@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -47,7 +48,12 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
             json.dumps({"dataset_version": "public-v1", "samples": public_samples}),
             encoding="utf-8",
         )
-        station = root / "station"
+        station = root / "station-artifact" / "tactile"
+        station.parent.mkdir(parents=True, exist_ok=True)
+        (station.parent / "export_manifest.json").write_text(
+            json.dumps({"dataset_version": "station-tactile-v2"}),
+            encoding="utf-8",
+        )
         for index in range(2):
             self.write_pair(
                 station / "images" / "train" / f"s{index}.jpg",
@@ -60,6 +66,34 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
             b"validation",
         )
         return public_manifest, cache, station
+
+    def cli_argv(
+        self,
+        public_manifest: Path,
+        cache: Path,
+        station: Path,
+        output: Path,
+        manifest_output: Path,
+    ) -> list[str]:
+        return [
+            "build_tactile_v3_dataset.py",
+            "--public-manifest",
+            str(public_manifest),
+            "--public-cache",
+            str(cache),
+            "--station-root",
+            str(station),
+            "--output-root",
+            str(output),
+            "--manifest-output",
+            str(manifest_output),
+            "--public-to-station",
+            "1",
+            "--public-validation-count",
+            "2",
+            "--dataset-version",
+            "tactile-v4-public1-station1-datafirst",
+        ]
 
     def test_builds_exact_ratio_and_keeps_validation_isolated(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -83,20 +117,10 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                 report["excluded_source_policy"],
                 "source registry exclusions preserved",
             )
-            self.assertFalse(
-                any(
-                    self.EXCLUDED_TROLLEY_SOURCE in json.dumps(record)
-                    for record in report["samples"]
-                )
-            )
             self.assertFalse((root / "output" / "images" / "test").exists())
             self.assertTrue((root / "output" / "dataset.yaml").is_file())
-            self.assertFalse(
-                any(
-                    self.EXCLUDED_TROLLEY_SOURCE in path.name
-                    for path in (root / "output" / "images").rglob("*")
-                )
-            )
+            self.assertEqual(report["summary"]["train_station_unique"], 2)
+            self.assertEqual(report["summary"]["train_station_oversampled"], 0)
             exported_station = next(
                 (root / "output" / "images" / "train").glob("station-*.jpg")
             )
@@ -124,6 +148,8 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
             self.assertEqual(report["dataset_version"], "tactile-v3-public2-station1")
             self.assertEqual(report["summary"]["train_public"], 8)
             self.assertEqual(report["summary"]["train_station"], 4)
+            self.assertEqual(report["summary"]["train_station_unique"], 2)
+            self.assertEqual(report["summary"]["train_station_oversampled"], 2)
 
     def test_builds_public_one_to_station_one_mix(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -144,11 +170,423 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
             )
             self.assertEqual(report["summary"]["train_public"], 8)
             self.assertEqual(report["summary"]["train_station"], 8)
+            self.assertEqual(report["summary"]["train_station_unique"], 2)
+            self.assertEqual(report["summary"]["train_station_oversampled"], 6)
+            station_records = [
+                record
+                for record in report["samples"]
+                if record["source"] == "station" and record["split"] == "train"
+            ]
+            self.assertTrue(
+                all(
+                    builder.SHA256_PATTERN.fullmatch(record["source_sha256"])
+                    for record in report["samples"]
+                )
+            )
+            self.assertEqual(
+                len({record["source_sha256"] for record in station_records}),
+                2,
+            )
 
-    def test_uses_provided_dataset_version_exactly(self) -> None:
+    def test_rejects_excluded_trolley_candidates_before_copy(self) -> None:
+        for source in ("public", "station"):
+            with self.subTest(source=source):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    public_manifest, cache, station = self.make_fixture(root)
+                    if source == "public":
+                        image = (
+                            cache
+                            / "images"
+                            / f"{self.EXCLUDED_TROLLEY_SOURCE}.jpg"
+                        )
+                        label = (
+                            cache
+                            / "labels"
+                            / f"{self.EXCLUDED_TROLLEY_SOURCE}.txt"
+                        )
+                        self.write_pair(image, label, b"synthetic-excluded-public")
+                        manifest = json.loads(
+                            public_manifest.read_text(encoding="utf-8")
+                        )
+                        manifest["samples"].append(
+                            {
+                                "sample_id": sha256_file(image),
+                                "image_cache_key": f"images/{image.name}",
+                                "image_sha256": sha256_file(image),
+                                "label_cache_key": f"labels/{label.name}",
+                                "label_sha256": sha256_file(label),
+                                "source_path": self.EXCLUDED_TROLLEY_SOURCE,
+                            }
+                        )
+                        public_manifest.write_text(
+                            json.dumps(manifest), encoding="utf-8"
+                        )
+                    else:
+                        self.write_pair(
+                            station
+                            / "images"
+                            / "train"
+                            / f"{self.EXCLUDED_TROLLEY_SOURCE}.jpg",
+                            station
+                            / "labels"
+                            / "train"
+                            / f"{self.EXCLUDED_TROLLEY_SOURCE}.txt",
+                            b"synthetic-excluded-station",
+                        )
+                    output = root / "output"
+
+                    with patch.object(builder, "_copy") as copy:
+                        with self.assertRaisesRegex(ValueError, "excluded source"):
+                            build_dataset(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                public_to_station=4,
+                                public_validation_count=2,
+                            )
+
+                    copy.assert_not_called()
+                    self.assertFalse(output.exists())
+
+    def test_rejects_duplicate_source_hashes_before_copy(self) -> None:
+        for source in ("public", "station"):
+            with self.subTest(source=source):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    public_manifest, cache, station = self.make_fixture(root)
+                    if source == "public":
+                        manifest = json.loads(
+                            public_manifest.read_text(encoding="utf-8")
+                        )
+                        duplicate = dict(manifest["samples"][0])
+                        duplicate["sample_id"] = "duplicate-public-sample"
+                        manifest["samples"].append(duplicate)
+                        public_manifest.write_text(
+                            json.dumps(manifest), encoding="utf-8"
+                        )
+                    else:
+                        self.write_pair(
+                            station / "images" / "train" / "s2.jpg",
+                            station / "labels" / "train" / "s2.txt",
+                            b"station-0",
+                        )
+                    output = root / "output"
+
+                    with patch.object(builder, "_copy") as copy:
+                        with self.assertRaisesRegex(ValueError, "duplicate"):
+                            build_dataset(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                public_to_station=4,
+                                public_validation_count=2,
+                            )
+
+                    copy.assert_not_called()
+                    self.assertFalse(output.exists())
+
+    def test_rejects_public_station_content_shared_across_splits(self) -> None:
+        split_pairs = (
+            ("train", "val", "v.jpg"),
+            ("val", "train", "s0.jpg"),
+        )
+        for public_split, station_split, station_name in split_pairs:
+            with self.subTest(
+                public_split=public_split,
+                station_split=station_split,
+            ):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    public_manifest, cache, station = self.make_fixture(root)
+                    baseline = build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        root / "baseline",
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+                    sample_id = next(
+                        record["sample_id"]
+                        for record in baseline["samples"]
+                        if record["source"] == "public"
+                        and record["split"] == public_split
+                    )
+                    manifest = json.loads(
+                        public_manifest.read_text(encoding="utf-8")
+                    )
+                    sample = next(
+                        row for row in manifest["samples"] if row["sample_id"] == sample_id
+                    )
+                    public_image = cache / sample["image_cache_key"]
+                    station_image = station / "images" / station_split / station_name
+                    station_image.write_bytes(public_image.read_bytes())
+                    output = root / "output"
+
+                    with patch.object(builder, "_copy") as copy:
+                        with self.assertRaisesRegex(ValueError, "train and validation"):
+                            build_dataset(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                public_to_station=4,
+                                public_validation_count=2,
+                            )
+
+                    copy.assert_not_called()
+                    self.assertFalse(output.exists())
+
+    def test_rejects_station_content_shared_across_splits(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             public_manifest, cache, station = self.make_fixture(root)
+            station_train = station / "images" / "train" / "s0.jpg"
+            station_validation = station / "images" / "val" / "v.jpg"
+            station_validation.write_bytes(station_train.read_bytes())
+            output = root / "output"
+
+            with patch.object(builder, "_copy") as copy:
+                with self.assertRaisesRegex(ValueError, "duplicate"):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+
+            copy.assert_not_called()
+            self.assertFalse(output.exists())
+
+    def test_verifies_all_labels_before_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            baseline = build_dataset(
+                public_manifest,
+                cache,
+                station,
+                root / "baseline",
+                public_to_station=4,
+                public_validation_count=2,
+            )
+            sample_id = next(
+                record["sample_id"]
+                for record in reversed(baseline["samples"])
+                if record["source"] == "public"
+            )
+            manifest = json.loads(public_manifest.read_text(encoding="utf-8"))
+            sample = next(
+                row for row in manifest["samples"] if row["sample_id"] == sample_id
+            )
+            (cache / sample["label_cache_key"]).write_text(
+                "corrupted label\n", encoding="utf-8"
+            )
+            output = root / "output"
+
+            with patch.object(builder, "_copy") as copy:
+                with self.assertRaisesRegex(ValueError, "public label hash mismatch"):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+
+            copy.assert_not_called()
+            self.assertFalse(output.exists())
+
+    def test_publishes_dataset_from_owned_sibling_staging_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            output = root / "output"
+            original_copy = builder._copy
+            copy_targets: list[Path] = []
+
+            def record_copy(source: Path, target: Path) -> None:
+                copy_targets.append(target)
+                original_copy(source, target)
+
+            with patch.object(builder, "_copy", side_effect=record_copy):
+                build_dataset(
+                    public_manifest,
+                    cache,
+                    station,
+                    output,
+                    public_to_station=4,
+                    public_validation_count=2,
+                )
+
+            staging_roots = {
+                parent
+                for target in copy_targets
+                for parent in target.parents
+                if parent.parent == output.parent
+                and parent.name.startswith(f".{output.name}.staging-")
+            }
+            self.assertEqual(len(staging_roots), 1)
+            self.assertTrue(output.is_dir())
+            self.assertFalse(next(iter(staging_roots)).exists())
+
+    def test_interrupt_during_publish_cleans_owned_staging(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            output = root / "output"
+
+            with patch.object(builder, "_copy", side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+
+            self.assertFalse(output.exists())
+            self.assertEqual(list(root.glob(f".{output.name}.staging-*")), [])
+
+    def test_write_failure_cleans_owned_staging(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            output = root / "output"
+            original_copy = builder._copy
+            original_write_text = Path.write_text
+            copy_targets: list[Path] = []
+
+            def record_copy(source: Path, target: Path) -> None:
+                copy_targets.append(target)
+                original_copy(source, target)
+
+            def fail_export_manifest(
+                path: Path, data: str, *args: object, **kwargs: object
+            ) -> int:
+                if path.name == "export_manifest.json":
+                    raise OSError("synthetic export failure")
+                return original_write_text(path, data, *args, **kwargs)
+
+            with (
+                patch.object(builder, "_copy", side_effect=record_copy),
+                patch.object(Path, "write_text", new=fail_export_manifest),
+            ):
+                with self.assertRaisesRegex(OSError, "synthetic export failure"):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+
+            self.assertTrue(copy_targets)
+            self.assertTrue(all(output not in target.parents for target in copy_targets))
+            self.assertFalse(output.exists())
+            self.assertEqual(list(root.glob(f".{output.name}.staging-*")), [])
+
+    def test_preexisting_output_is_never_deleted_or_replaced(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            output = root / "output"
+            output.mkdir()
+            sentinel = output / "sentinel.txt"
+            sentinel.write_text("keep", encoding="utf-8")
+
+            with patch.object(builder, "_copy") as copy:
+                with self.assertRaises(FileExistsError):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+
+            copy.assert_not_called()
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
+
+    def test_selection_and_output_order_are_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            first_output = root / "first"
+            second_output = root / "second"
+
+            first = build_dataset(
+                public_manifest,
+                cache,
+                station,
+                first_output,
+                public_to_station=1,
+                public_validation_count=2,
+                seed=17,
+            )
+            second = build_dataset(
+                public_manifest,
+                cache,
+                station,
+                second_output,
+                public_to_station=1,
+                public_validation_count=2,
+                seed=17,
+            )
+
+            self.assertEqual(first["samples"], second["samples"])
+            first_images = sorted(
+                path.relative_to(first_output).as_posix()
+                for path in (first_output / "images").rglob("*")
+                if path.is_file()
+            )
+            second_images = sorted(
+                path.relative_to(second_output).as_posix()
+                for path in (second_output / "images").rglob("*")
+                if path.is_file()
+            )
+            self.assertEqual(first_images, second_images)
+
+    def test_rejects_blank_provided_dataset_version_before_copy(self) -> None:
+        for dataset_version in ("", " \t"):
+            with self.subTest(dataset_version=dataset_version):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    public_manifest, cache, station = self.make_fixture(root)
+                    output = root / "output"
+                    with patch.object(builder, "_copy") as copy:
+                        with self.assertRaisesRegex(ValueError, "dataset_version"):
+                            build_dataset(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                public_to_station=4,
+                                public_validation_count=2,
+                                dataset_version=dataset_version,
+                            )
+                    copy.assert_not_called()
+                    self.assertFalse(output.exists())
+
+    def test_uses_authoritative_station_dataset_version(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            (station.parent / "export_manifest.json").write_text(
+                json.dumps({"dataset_version": "station-tactile-reviewed-v3"}),
+                encoding="utf-8",
+            )
+
             report = build_dataset(
                 public_manifest,
                 cache,
@@ -156,10 +594,45 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                 root / "output",
                 public_to_station=4,
                 public_validation_count=2,
-                dataset_version="",
             )
 
-            self.assertEqual(report["dataset_version"], "")
+            self.assertEqual(
+                report["station_dataset_version"],
+                "station-tactile-reviewed-v3",
+            )
+
+    def test_rejects_invalid_station_metadata_before_copy(self) -> None:
+        invalid_metadata = {
+            "missing file": None,
+            "malformed JSON": "{",
+            "missing dataset_version": "{}",
+            "blank dataset_version": '{"dataset_version": "  "}',
+        }
+        for description, content in invalid_metadata.items():
+            with self.subTest(description=description):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    public_manifest, cache, station = self.make_fixture(root)
+                    manifest = station.parent / "export_manifest.json"
+                    if content is None:
+                        manifest.unlink()
+                    else:
+                        manifest.write_text(content, encoding="utf-8")
+                    output = root / "output"
+
+                    with patch.object(builder, "_copy") as copy:
+                        with self.assertRaises((FileNotFoundError, ValueError)):
+                            build_dataset(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                public_to_station=4,
+                                public_validation_count=2,
+                            )
+
+                    copy.assert_not_called()
+                    self.assertFalse(output.exists())
 
     def test_rejects_image_hash_present_in_protected_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -189,7 +662,7 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                 if record["source"] == "station" and record["split"] == "train"
             )
             protected_by_location = {
-                "public train": public_train,
+                "public train uppercase": public_train.upper(),
                 "public validation": public_validation,
                 "station train": sha256_file(
                     station / "images" / "train" / f"{station_train}.jpg"
@@ -202,17 +675,43 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
             for location, protected_hash in protected_by_location.items():
                 with self.subTest(location=location):
                     output = root / f"output-{location.replace(' ', '-')}"
-                    with self.assertRaisesRegex(ValueError, "protected sample"):
-                        build_dataset(
-                            public_manifest,
-                            cache,
-                            station,
-                            output,
-                            public_to_station=1,
-                            public_validation_count=2,
-                            protected_hashes={protected_hash},
-                        )
+                    with patch.object(builder, "_copy") as copy:
+                        with self.assertRaisesRegex(ValueError, "protected sample"):
+                            build_dataset(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                public_to_station=1,
+                                public_validation_count=2,
+                                protected_hashes={protected_hash},
+                            )
+                    copy.assert_not_called()
                     self.assertFalse(output.exists())
+
+    def test_normalizes_uppercase_protected_hashes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            protected_hash = sha256_file(
+                station / "images" / "val" / "v.jpg"
+            ).upper()
+            output = root / "output"
+
+            with patch.object(builder, "_copy") as copy:
+                with self.assertRaisesRegex(ValueError, "protected sample"):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                        protected_hashes={protected_hash},
+                    )
+
+            copy.assert_not_called()
+            self.assertFalse(output.exists())
 
     def test_loads_protected_hashes_without_reading_protected_paths(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -247,6 +746,83 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                     manifest.write_text(content, encoding="utf-8")
                     with self.assertRaises(ValueError):
                         builder._load_protected_hashes(manifest)
+
+    def test_cli_refuses_manifest_and_temporary_collisions_before_build(self) -> None:
+        for collision in ("manifest", "temporary"):
+            with self.subTest(collision=collision):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    public_manifest, cache, station = self.make_fixture(root)
+                    output = root / "output"
+                    manifest_output = root / "reports" / "export.json"
+                    temporary = manifest_output.with_suffix(".json.tmp")
+                    collision_path = (
+                        manifest_output if collision == "manifest" else temporary
+                    )
+                    collision_path.parent.mkdir(parents=True, exist_ok=True)
+                    collision_path.write_text("keep", encoding="utf-8")
+                    stderr = io.StringIO()
+
+                    with (
+                        patch.object(
+                            sys,
+                            "argv",
+                            self.cli_argv(
+                                public_manifest,
+                                cache,
+                                station,
+                                output,
+                                manifest_output,
+                            ),
+                        ),
+                        patch.object(builder, "_copy") as copy,
+                        redirect_stderr(stderr),
+                    ):
+                        result = builder.main()
+
+                    self.assertEqual(result, 1)
+                    copy.assert_not_called()
+                    self.assertFalse(output.exists())
+                    self.assertEqual(
+                        collision_path.read_text(encoding="utf-8"),
+                        "keep",
+                    )
+
+    def test_cli_rolls_back_owned_output_when_manifest_publication_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            output = root / "output"
+            manifest_output = root / "reports" / "export.json"
+            temporary = manifest_output.with_suffix(".json.tmp")
+            stderr = io.StringIO()
+
+            with (
+                patch.object(
+                    sys,
+                    "argv",
+                    self.cli_argv(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        manifest_output,
+                    ),
+                ),
+                patch.object(
+                    os,
+                    "link",
+                    side_effect=OSError("synthetic manifest publication failure"),
+                ),
+                redirect_stderr(stderr),
+            ):
+                result = builder.main()
+
+            self.assertEqual(result, 1)
+            self.assertIn("synthetic manifest publication failure", stderr.getvalue())
+            self.assertFalse(output.exists())
+            self.assertFalse(manifest_output.exists())
+            self.assertFalse(temporary.exists())
 
     def test_cli_loads_protected_manifest_and_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
