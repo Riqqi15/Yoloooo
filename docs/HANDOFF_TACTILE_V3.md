@@ -21,6 +21,20 @@ Model saat ini adalah instance segmentation satu kelas: `tactile_paving`. Model 
 
 Fungsi-fungsi tersebut memerlukan model hazard/obstacle terpisah, depth atau distance estimation, temporal stability, dan decision layer. Karena itu kandidat saat ini berstatus **not mobile-ready** sampai seluruh gate terkait lulus.
 
+## Arsitektur target multi-model
+
+Checkpoint `models/guidetwsi/yolo11n_tactile.pt` hanya pretrained untuk segmentasi satu kelas `tactile_paving`. Checkpoint ini tidak otomatis mendeteksi orang atau semua objek. Sistem lengkap memerlukan komponen terpisah berikut:
+
+| Komponen | Model atau sumber | Tanggung jawab | Status |
+| --- | --- | --- | --- |
+| Tactile segmentation | Checkpoint GuideTWSI | Menghasilkan mask jalur tactile/blind path | Kandidat 2:1 belum selesai dievaluasi |
+| Object detection umum | YOLO11 pretrained COCO | Mendeteksi orang, kursi, tas, koper, meja, kendaraan, dan objek umum lain | Belum diintegrasikan dan dievaluasi |
+| Model hazard khusus stasiun | Dataset dan model khusus | Mendeteksi lubang, tepi peron, rel, celah peron-kereta, step-down/drop-off, dan penghalang di luar kelas COCO | Belum dilatih dan dievaluasi |
+| Depth/distance estimation | Sensor depth atau estimasi yang dikalibrasi | Mengukur jarak hingga target observasi 5 meter | Belum dikalibrasi; sistem tidak boleh menyebut jarak meter |
+| Decision layer | Fusi mask, objek, hazard, depth, dan status frame | Memilih `Lurus`, `Kiri`, `Kanan`, `STOP`, atau `Uncertain` | Belum diimplementasikan dan divalidasi sebagai sistem lengkap |
+
+Objek yang memotong koridor tactile harus memicu peringatan. Hazard selalu mengalahkan arahan perjalanan. Confidence rendah, frame stale, kamera gagal, atau kondisi ambigu wajib menghasilkan `STOP` atau `Uncertain`. Deteksi orang, objek, lubang, rel, dan arah belok tetap pekerjaan yang belum selesai sampai model terkait dilatih, diintegrasikan, dan dievaluasi.
+
 ## Progres dan score sementara
 
 Kandidat selesai: `tactile-one-class-v3-public4-station1`.

@@ -30,6 +30,12 @@ class TactileHandoffTest(unittest.TestCase):
             "5 meter",
             "Commuter",
             "trolley",
+            "YOLO11 pretrained COCO",
+            "Model hazard khusus stasiun",
+            "Depth/distance estimation",
+            "Decision layer",
+            "tidak otomatis mendeteksi orang atau semua objek",
+            "Belum dilatih dan dievaluasi",
         ):
             self.assertIn(required, handoff)
         self.assertNotIn("Branch: `codex/model-first-mobile-ready`", handoff)
