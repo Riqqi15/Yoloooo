@@ -74,6 +74,7 @@ class TactileTrainingNotebookTest(unittest.TestCase):
             if cell.get("cell_type") == "code"
         )
         for required in (
+            "BRANCH = 'main'",
             "GIT_LFS_SKIP_SMUDGE",
             "--include",
             "data/public/guidetwsi-rbar-v1/guidetwsi-rbar-v1.zip",
@@ -92,6 +93,7 @@ class TactileTrainingNotebookTest(unittest.TestCase):
         ):
             self.assertIn(required, source)
         for forbidden in (
+            "BRANCH = 'codex/model-first-mobile-ready'",
             "files.upload",
             "Upload guidetwsi-rbar-v1.zip",
             "acquire_guidetwsi_subset.py",

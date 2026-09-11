@@ -64,7 +64,7 @@ Target berikutnya adalah `tactile-one-class-v3-public2-station1` dengan rasio pu
 ## Branch dan notebook
 
 - Repository: `Riqqi15/Yoloooo`
-- Branch: `codex/model-first-mobile-ready`
+- Branch: `main`
 - Notebook: `notebooks/train_tactile_v3_public_colab.ipynb`
 - Ultralytics: `8.4.138`
 - Seed: `42`
@@ -93,7 +93,7 @@ Foto sumber yang memiliki trolley sengaja dikeluarkan berdasarkan review penggun
 
 ## Yang harus dilakukan penerus
 
-1. Buka notebook dari branch `codex/model-first-mobile-ready` di Google Colab.
+1. Buka notebook dari branch `main` di Google Colab.
 2. Pilih runtime GPU dan pastikan `torch.cuda.is_available()` bernilai benar.
 3. Pilih **Jalankan semua**. Notebook akan mengambil LFS yang diperlukan, memeriksa checksum ZIP, mengekstrak 3.960 file, membangun dataset 2:1, lalu training.
 4. Jangan mengubah rasio, seed, split, threshold, atau hyperparameter dalam eksperimen pembanding pertama.

@@ -21,6 +21,7 @@ class TactileHandoffTest(unittest.TestCase):
         self.assertIn("Wajib dibaca oleh Codex", start_here)
         self.assertIn("README.md", start_here)
         for required in (
+            "Branch: `main`",
             "82.50%",
             "56.41%",
             "100.00%",
@@ -31,6 +32,7 @@ class TactileHandoffTest(unittest.TestCase):
             "trolley",
         ):
             self.assertIn(required, handoff)
+        self.assertNotIn("Branch: `codex/model-first-mobile-ready`", handoff)
 
     def test_public_archive_matches_committed_checksum(self) -> None:
         expected = CHECKSUM.read_text(encoding="utf-8").split()[0].lower()
