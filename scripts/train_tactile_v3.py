@@ -15,6 +15,18 @@ from model_manifest import sha256_file
 ULTRALYTICS_VERSION = "8.4.138"
 
 
+def _positive_imgsz(value: str) -> int:
+    try:
+        imgsz = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(
+            "imgsz must be a positive integer"
+        ) from error
+    if imgsz <= 0:
+        raise argparse.ArgumentTypeError("imgsz must be a positive integer")
+    return imgsz
+
+
 def build_training_config(
     dataset_yaml: Path,
     checkpoint: Path,
@@ -44,8 +56,8 @@ def build_training_config(
         raise ValueError("initial checkpoint must be the GuideTWSI yolo11n_tactile.pt")
     if not run_name.strip():
         raise ValueError("run name is required")
-    if imgsz <= 0:
-        raise ValueError("imgsz must be positive")
+    if isinstance(imgsz, bool) or not isinstance(imgsz, int) or imgsz <= 0:
+        raise ValueError("imgsz must be a positive integer")
     run_dir = runs_root / run_name
     if run_dir.exists():
         raise FileExistsError(f"run output already exists: {run_dir}")
@@ -157,7 +169,7 @@ def parse_args() -> argparse.Namespace:
         "--candidate-root", type=Path, default=Path("artifacts/candidates")
     )
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--imgsz", type=_positive_imgsz, default=640)
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--dry-run", action="store_true")
