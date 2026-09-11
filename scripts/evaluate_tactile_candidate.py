@@ -19,7 +19,7 @@ from baseline_object_inference import STOP_FAILURE
 from model_manifest import sha256_file
 
 
-def _validate_maximum_false_positive_rate(value: Any) -> float:
+def _validate_rate(value: Any, name: str) -> float:
     if (
         isinstance(value, bool)
         or not isinstance(value, Real)
@@ -27,9 +27,27 @@ def _validate_maximum_false_positive_rate(value: Any) -> float:
         or not 0.0 <= value <= 1.0
     ):
         raise ValueError(
-            "maximum_false_positive_rate must be a finite number within [0, 1]"
+            f"{name} must be a finite non-boolean real number within [0, 1]"
         )
     return float(value)
+
+
+def _report_rate(report: dict[str, Any], name: str) -> float | None:
+    try:
+        return _validate_rate(report.get(name), name)
+    except ValueError:
+        return None
+
+
+def _deployment_thresholds(args: argparse.Namespace) -> tuple[float, float, float]:
+    return (
+        _validate_rate(args.minimum_recall, "minimum_recall"),
+        _validate_rate(args.minimum_mean_iou, "minimum_mean_iou"),
+        _validate_rate(
+            getattr(args, "maximum_false_positive_rate", 0.50),
+            "maximum_false_positive_rate",
+        ),
+    )
 
 
 def binary_iou(ground_truth: np.ndarray, prediction: np.ndarray) -> float:
@@ -74,12 +92,14 @@ def deployment_gate(
     minimum_mean_iou: float,
     maximum_false_positive_rate: float,
 ) -> dict[str, float | bool | str]:
-    maximum_false_positive_rate = _validate_maximum_false_positive_rate(
-        maximum_false_positive_rate
+    minimum_recall = _validate_rate(minimum_recall, "minimum_recall")
+    minimum_mean_iou = _validate_rate(minimum_mean_iou, "minimum_mean_iou")
+    maximum_false_positive_rate = _validate_rate(
+        maximum_false_positive_rate, "maximum_false_positive_rate"
     )
-    recall = report.get("recall")
-    mean_iou = report.get("mean_iou")
-    false_positive_rate = report.get("false_positive_rate")
+    recall = _report_rate(report, "recall")
+    mean_iou = _report_rate(report, "mean_iou")
+    false_positive_rate = _report_rate(report, "false_positive_rate")
     passed = bool(
         recall is not None
         and mean_iou is not None
@@ -296,8 +316,8 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         raise FileExistsError(
             f"evaluation report already exists; refusing protected-set rerun: {args.output}"
         )
-    maximum_false_positive_rate = _validate_maximum_false_positive_rate(
-        args.maximum_false_positive_rate
+    minimum_recall, minimum_mean_iou, maximum_false_positive_rate = (
+        _deployment_thresholds(args)
     )
 
     from ultralytics import YOLO
@@ -351,8 +371,8 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         "protected_test": protected_report,
         "deployment_gate": deployment_gate(
             protected_report,
-            minimum_recall=args.minimum_recall,
-            minimum_mean_iou=args.minimum_mean_iou,
+            minimum_recall=minimum_recall,
+            minimum_mean_iou=minimum_mean_iou,
             maximum_false_positive_rate=maximum_false_positive_rate,
         ),
     }
@@ -411,12 +431,19 @@ def parse_args() -> argparse.Namespace:
         or any(not 0.0 <= value <= 1.0 for value in args.confidences)
     ):
         parser.error("imgsz must be positive and confidences must be within [0, 1]")
-    try:
-        args.maximum_false_positive_rate = _validate_maximum_false_positive_rate(
-            args.maximum_false_positive_rate
-        )
-    except ValueError as error:
-        parser.error(f"--maximum-false-positive-rate: {error}")
+    for attribute in (
+        "minimum_recall",
+        "minimum_mean_iou",
+        "maximum_false_positive_rate",
+    ):
+        try:
+            setattr(
+                args,
+                attribute,
+                _validate_rate(getattr(args, attribute), attribute),
+            )
+        except ValueError as error:
+            parser.error(f"--{attribute.replace('_', '-')}: {error}")
     return args
 
 
