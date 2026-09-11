@@ -22,6 +22,7 @@ def build_training_config(
     run_name: str,
     *,
     device: str = "cpu",
+    imgsz: int = 640,
     epochs: int = 80,
     batch: int = 8,
 ) -> dict[str, Any]:
@@ -43,6 +44,8 @@ def build_training_config(
         raise ValueError("initial checkpoint must be the GuideTWSI yolo11n_tactile.pt")
     if not run_name.strip():
         raise ValueError("run name is required")
+    if imgsz <= 0:
+        raise ValueError("imgsz must be positive")
     run_dir = runs_root / run_name
     if run_dir.exists():
         raise FileExistsError(f"run output already exists: {run_dir}")
@@ -55,7 +58,7 @@ def build_training_config(
         "run_name": run_name,
         "runs_root": str(runs_root.resolve()),
         "seed": 42,
-        "imgsz": 640,
+        "imgsz": imgsz,
         "epochs": epochs,
         "batch": batch,
         "patience": 15,
@@ -154,6 +157,7 @@ def parse_args() -> argparse.Namespace:
         "--candidate-root", type=Path, default=Path("artifacts/candidates")
     )
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--dry-run", action="store_true")
@@ -169,6 +173,7 @@ def main() -> int:
             args.runs_root,
             args.run_name,
             device=args.device,
+            imgsz=args.imgsz,
             epochs=args.epochs,
             batch=args.batch,
         )
