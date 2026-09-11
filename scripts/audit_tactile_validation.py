@@ -3,9 +3,12 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
+import shutil
 import statistics
 import sys
-from collections.abc import Sequence
+import tempfile
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +32,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 TRAINING_MANIFESTS_DIR = REPOSITORY_ROOT / "data" / "training" / "manifests"
 TRAINING_ANNOTATIONS_DIR = REPOSITORY_ROOT / "data" / "training" / "annotations"
 VALIDATION_DATASETS_DIR = REPOSITORY_ROOT / "artifacts" / "datasets"
+SAMPLE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 CSV_FIELDS = (
     "sample_id",
     "source",
@@ -128,16 +132,16 @@ def build_audit_row(
 
 
 def write_report(output: Path, payload: dict[str, Any]) -> None:
+    contents = json.dumps(
+        payload,
+        indent=2,
+        ensure_ascii=False,
+        sort_keys=True,
+        allow_nan=False,
+    )
     try:
         with output.open("x", encoding="utf-8") as report_file:
-            json.dump(
-                payload,
-                report_file,
-                indent=2,
-                ensure_ascii=False,
-                sort_keys=True,
-            )
-            report_file.write("\n")
+            report_file.write(f"{contents}\n")
     except FileExistsError as error:
         raise FileExistsError(f"output already exists: {output}") from error
 
@@ -157,6 +161,37 @@ def _validate_validation_paths(args: argparse.Namespace) -> None:
         VALIDATION_DATASETS_DIR,
         "validation images",
     )
+
+
+def _validated_samples(
+    samples: Sequence[dict[str, Any]],
+    validation_images_dir: Path,
+) -> list[dict[str, Any]]:
+    validation_root = validation_images_dir.resolve()
+    sample_ids: set[str] = set()
+    validated = []
+    for sample in samples:
+        sample_id = sample.get("sample_id")
+        if (
+            not isinstance(sample_id, str)
+            or not SAMPLE_ID_PATTERN.fullmatch(sample_id)
+            or ".." in sample_id
+        ):
+            raise ValueError(f"unsafe sample ID: {sample_id!r}")
+        if sample_id in sample_ids:
+            raise ValueError(f"duplicate sample ID: {sample_id}")
+        sample_ids.add(sample_id)
+
+        source = Path(sample["source"]).resolve()
+        try:
+            source.relative_to(validation_root)
+        except ValueError as error:
+            raise ValueError(
+                "validation source must be within validation images directory: "
+                f"{source}"
+            ) from error
+        validated.append({**sample, "source": source})
+    return sorted(validated, key=lambda sample: sample["sample_id"])
 
 
 def _blend_mask(
@@ -299,29 +334,47 @@ def _report_summary(rows: Sequence[dict[str, Any]], selected: dict[str, Any]) ->
 
 def audit(
     args: argparse.Namespace,
+    *,
+    candidate_validator: Callable[[Path], dict[str, Any]] | None = None,
+    model_loader: Callable[[str], Any] | None = None,
+    sample_loader: Callable[[Path, Path, Path], list[dict[str, Any]]] | None = None,
+    inference: Callable[
+        [Any, Sequence[dict[str, Any]], int, float], list[dict[str, Any]]
+    ]
+    | None = None,
 ) -> tuple[dict[str, Any], list[tuple[dict[str, Any], np.ndarray, np.ndarray]]]:
     _validate_validation_paths(args)
     if args.output_dir.exists():
         raise FileExistsError(f"output directory already exists: {args.output_dir}")
 
-    from ultralytics import YOLO
-    from verify_tactile_candidate import validate_candidate
+    if candidate_validator is None:
+        from verify_tactile_candidate import validate_candidate
 
-    candidate = validate_candidate(args.candidate_dir)
+        candidate_validator = validate_candidate
+    if model_loader is None:
+        from ultralytics import YOLO
+
+        model_loader = YOLO
+    if sample_loader is None:
+        sample_loader = validation_samples
+    if inference is None:
+        inference = infer_samples
+
+    candidate = candidate_validator(args.candidate_dir)
     config = json.loads(
         (args.candidate_dir / "training_config.json").read_text(encoding="utf-8")
     )
     manifest = json.loads(args.training_manifest.read_text(encoding="utf-8"))
     validate_evaluation_manifest(config, manifest)
-    model = YOLO(str(args.candidate_dir / "best.pt"))
-
-    samples = validation_samples(
+    samples = sample_loader(
         args.training_manifest,
         args.annotations_dir,
         args.validation_images_dir,
     )
-    samples = sorted(samples, key=lambda sample: str(sample["sample_id"]))
-    predictions = infer_samples(model, samples, args.imgsz, min(args.confidences))
+    samples = _validated_samples(samples, args.validation_images_dir)
+    model = model_loader(str(args.candidate_dir / "best.pt"))
+    predictions = inference(model, samples, args.imgsz, min(args.confidences))
+    predictions = sorted(predictions, key=lambda item: str(item["sample_id"]))
     reports = [threshold_report(predictions, value) for value in args.confidences]
     selected = select_best_threshold(reports)
     selected_confidence = float(selected["confidence"])
@@ -375,32 +428,57 @@ def write_audit_outputs(
     output_dir: Path,
     payload: dict[str, Any],
     overlay_inputs: Sequence[tuple[dict[str, Any], np.ndarray, np.ndarray]],
+    *,
+    overlay_writer: Callable[[Path, np.ndarray], None] | None = None,
 ) -> None:
-    try:
-        output_dir.mkdir(parents=True, exist_ok=False)
-    except FileExistsError as error:
-        raise FileExistsError(f"output directory already exists: {output_dir}") from error
-    overlays_dir = output_dir / "overlays"
-    overlays_dir.mkdir(exist_ok=False)
+    if output_dir.exists():
+        raise FileExistsError(f"output directory already exists: {output_dir}")
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    if output_dir.exists():
+        raise FileExistsError(f"output directory already exists: {output_dir}")
 
-    rows_by_id = {row["sample_id"]: row for row in payload["images"]}
-    for item, ground_truth, prediction in overlay_inputs:
-        sample_id = str(item["sample_id"])
-        row = rows_by_id[sample_id]
-        source = cv2.imread(str(item["source"]))
-        if source is None:
-            raise ValueError(f"unable to decode validation source: {item['source']}")
-        overlay = render_overlay(
-            source,
-            ground_truth,
-            prediction,
-            row,
-            float(payload["selected_threshold"]["confidence"]),
+    staging_dir = Path(
+        tempfile.mkdtemp(
+            prefix=f".{output_dir.name}.staging-",
+            dir=output_dir.parent,
         )
-        _write_overlay(overlays_dir / f"{sample_id}.png", overlay)
+    )
+    write_overlay = overlay_writer if overlay_writer is not None else _write_overlay
+    try:
+        overlays_dir = staging_dir / "overlays"
+        overlays_dir.mkdir()
 
-    write_report(output_dir / "report.json", payload)
-    _write_csv(output_dir / "report.csv", payload["images"])
+        rows_by_id = {row["sample_id"]: row for row in payload["images"]}
+        for item, ground_truth, prediction in overlay_inputs:
+            sample_id = str(item["sample_id"])
+            row = rows_by_id[sample_id]
+            source = cv2.imread(str(item["source"]))
+            if source is None:
+                raise ValueError(f"unable to decode validation source: {item['source']}")
+            overlay = render_overlay(
+                source,
+                ground_truth,
+                prediction,
+                row,
+                float(payload["selected_threshold"]["confidence"]),
+            )
+            write_overlay(overlays_dir / f"{sample_id}.png", overlay)
+
+        write_report(staging_dir / "report.json", payload)
+        _write_csv(staging_dir / "report.csv", payload["images"])
+
+        if output_dir.exists():
+            raise FileExistsError(f"output directory already exists: {output_dir}")
+        try:
+            staging_dir.rename(output_dir)
+        except FileExistsError as error:
+            raise FileExistsError(
+                f"output directory already exists: {output_dir}"
+            ) from error
+    except BaseException:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+        raise
 
 
 def parse_args() -> argparse.Namespace:
@@ -453,8 +531,24 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def run(args: argparse.Namespace) -> int:
-    payload, overlay_inputs = audit(args)
+def run(
+    args: argparse.Namespace,
+    *,
+    candidate_validator: Callable[[Path], dict[str, Any]] | None = None,
+    model_loader: Callable[[str], Any] | None = None,
+    sample_loader: Callable[[Path, Path, Path], list[dict[str, Any]]] | None = None,
+    inference: Callable[
+        [Any, Sequence[dict[str, Any]], int, float], list[dict[str, Any]]
+    ]
+    | None = None,
+) -> int:
+    payload, overlay_inputs = audit(
+        args,
+        candidate_validator=candidate_validator,
+        model_loader=model_loader,
+        sample_loader=sample_loader,
+        inference=inference,
+    )
     write_audit_outputs(args.output_dir, payload, overlay_inputs)
     print(
         json.dumps(
@@ -464,6 +558,7 @@ def run(args: argparse.Namespace) -> int:
                 **payload["summary"],
             },
             indent=2,
+            allow_nan=False,
         )
     )
     return 0
