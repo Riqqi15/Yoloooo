@@ -232,6 +232,7 @@ class EvaluateTactileCandidateTest(unittest.TestCase):
             float("-inf"),
             -0.01,
             1.01,
+            10**400,
         )
         passing_thresholds = {
             "minimum_recall": 0.90,
@@ -267,6 +268,7 @@ class EvaluateTactileCandidateTest(unittest.TestCase):
             float("-inf"),
             -0.01,
             1.01,
+            10**400,
         )
 
         for metric_name in ("recall", "mean_iou", "false_positive_rate"):
@@ -375,55 +377,59 @@ class EvaluateTactileCandidateTest(unittest.TestCase):
             "minimum_mean_iou",
             "maximum_false_positive_rate",
         ):
-            with self.subTest(threshold_name=threshold_name):
-                with tempfile.TemporaryDirectory() as directory:
-                    args = self._evaluation_args(Path(directory))
-                    setattr(args, threshold_name, float("nan"))
-                    yolo_factory = Mock(return_value=object())
-                    ultralytics = ModuleType("ultralytics")
-                    ultralytics.YOLO = yolo_factory
-                    verifier = ModuleType("verify_tactile_candidate")
-                    verifier.validate_candidate = Mock(
-                        return_value={"status": "candidate_valid"}
-                    )
+            for invalid_value in (float("nan"), 10**400):
+                with self.subTest(
+                    threshold_name=threshold_name,
+                    invalid_value=repr(invalid_value),
+                ):
+                    with tempfile.TemporaryDirectory() as directory:
+                        args = self._evaluation_args(Path(directory))
+                        setattr(args, threshold_name, invalid_value)
+                        yolo_factory = Mock(return_value=object())
+                        ultralytics = ModuleType("ultralytics")
+                        ultralytics.YOLO = yolo_factory
+                        verifier = ModuleType("verify_tactile_candidate")
+                        verifier.validate_candidate = Mock(
+                            return_value={"status": "candidate_valid"}
+                        )
 
-                    with (
-                        patch.dict(
-                            sys.modules,
-                            {
-                                "ultralytics": ultralytics,
-                                "verify_tactile_candidate": verifier,
-                            },
-                        ),
-                        patch(
-                            "evaluate_tactile_candidate.validation_samples",
-                            return_value=[{"sample_id": "validation"}],
-                        ),
-                        patch(
-                            "evaluate_tactile_candidate.protected_samples",
-                            return_value=(
-                                [{"sample_id": "protected"}],
-                                {"official_ready": True},
+                        with (
+                            patch.dict(
+                                sys.modules,
+                                {
+                                    "ultralytics": ultralytics,
+                                    "verify_tactile_candidate": verifier,
+                                },
                             ),
-                        ) as protected_mock,
-                        patch(
-                            "evaluate_tactile_candidate.infer_samples",
-                            return_value=[{"sample_id": "prediction"}],
-                        ) as infer_mock,
-                        patch(
-                            "evaluate_tactile_candidate.threshold_report",
-                            side_effect=[
-                                self._threshold_report(0.50),
-                                self._threshold_report(0.50),
-                            ],
-                        ),
-                    ):
-                        with self.assertRaisesRegex(ValueError, threshold_name):
-                            evaluate(args)
+                            patch(
+                                "evaluate_tactile_candidate.validation_samples",
+                                return_value=[{"sample_id": "validation"}],
+                            ),
+                            patch(
+                                "evaluate_tactile_candidate.protected_samples",
+                                return_value=(
+                                    [{"sample_id": "protected"}],
+                                    {"official_ready": True},
+                                ),
+                            ) as protected_mock,
+                            patch(
+                                "evaluate_tactile_candidate.infer_samples",
+                                return_value=[{"sample_id": "prediction"}],
+                            ) as infer_mock,
+                            patch(
+                                "evaluate_tactile_candidate.threshold_report",
+                                side_effect=[
+                                    self._threshold_report(0.50),
+                                    self._threshold_report(0.50),
+                                ],
+                            ),
+                        ):
+                            with self.assertRaisesRegex(ValueError, threshold_name):
+                                evaluate(args)
 
-                    yolo_factory.assert_not_called()
-                    protected_mock.assert_not_called()
-                    infer_mock.assert_not_called()
+                        yolo_factory.assert_not_called()
+                        protected_mock.assert_not_called()
+                        infer_mock.assert_not_called()
 
     def test_binary_iou_for_partial_overlap(self) -> None:
         ground_truth = np.array([[1, 1], [0, 0]], dtype=np.uint8)

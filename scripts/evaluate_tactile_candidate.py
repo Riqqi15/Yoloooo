@@ -23,8 +23,8 @@ def _validate_rate(value: Any, name: str) -> float:
     if (
         isinstance(value, bool)
         or not isinstance(value, Real)
-        or not math.isfinite(value)
         or not 0.0 <= value <= 1.0
+        or not math.isfinite(value)
     ):
         raise ValueError(
             f"{name} must be a finite non-boolean real number within [0, 1]"
