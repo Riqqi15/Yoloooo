@@ -33,6 +33,7 @@ TRAINING_MANIFESTS_DIR = REPOSITORY_ROOT / "data" / "training" / "manifests"
 TRAINING_ANNOTATIONS_DIR = REPOSITORY_ROOT / "data" / "training" / "annotations"
 VALIDATION_DATASETS_DIR = REPOSITORY_ROOT / "artifacts" / "datasets"
 SAMPLE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
+SOURCE_SHA256_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
 CSV_FIELDS = (
     "sample_id",
     "source",
@@ -171,16 +172,7 @@ def _validated_samples(
     sample_ids: set[str] = set()
     validated = []
     for sample in samples:
-        sample_id = sample.get("sample_id")
-        if (
-            not isinstance(sample_id, str)
-            or not SAMPLE_ID_PATTERN.fullmatch(sample_id)
-            or ".." in sample_id
-        ):
-            raise ValueError(f"unsafe sample ID: {sample_id!r}")
-        if sample_id in sample_ids:
-            raise ValueError(f"duplicate sample ID: {sample_id}")
-        sample_ids.add(sample_id)
+        sample_id = _register_sample_id(sample.get("sample_id"), sample_ids)
 
         source = Path(sample["source"]).resolve()
         try:
@@ -192,6 +184,113 @@ def _validated_samples(
             ) from error
         validated.append({**sample, "source": source})
     return sorted(validated, key=lambda sample: sample["sample_id"])
+
+
+def _register_sample_id(value: object, sample_ids: set[str]) -> str:
+    if (
+        not isinstance(value, str)
+        or not SAMPLE_ID_PATTERN.fullmatch(value)
+        or ".." in value
+    ):
+        raise ValueError(f"unsafe sample ID: {value!r}")
+    if value in sample_ids:
+        raise ValueError(f"duplicate sample ID: {value}")
+    sample_ids.add(value)
+    return value
+
+
+def _sanitized_validation_manifest(
+    manifest: dict[str, Any],
+    validation_images_dir: Path,
+) -> dict[str, Any]:
+    validation_root = validation_images_dir.resolve()
+    sample_ids: set[str] = set()
+    validation_rows = []
+    rows = manifest.get("samples", [])
+    if not isinstance(rows, list):
+        raise ValueError("training manifest samples must be a list")
+
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("training manifest sample must be an object")
+        if row.get("split") != "validation":
+            continue
+        sample_id = _register_sample_id(row.get("sample_id"), sample_ids)
+        expected_sha256 = row.get("source_sha256")
+        if not isinstance(expected_sha256, str) or not SOURCE_SHA256_PATTERN.fullmatch(
+            expected_sha256
+        ):
+            raise ValueError(f"invalid validation source SHA-256: {sample_id}")
+        validation_rows.append((row, sample_id, expected_sha256))
+
+    if not validation_rows:
+        raise ValueError("training manifest has no validation samples")
+
+    sanitized_rows = []
+    for row, sample_id, expected_sha256 in validation_rows:
+        matches = []
+        for candidate in sorted(
+            validation_root.glob(f"{sample_id}.*"),
+            key=lambda path: path.name,
+        ):
+            if candidate.is_symlink():
+                continue
+            source = candidate.resolve()
+            try:
+                source.relative_to(validation_root)
+            except ValueError:
+                continue
+            if source.is_file() and sha256_file(source) == expected_sha256:
+                matches.append(source)
+        if len(matches) != 1:
+            raise ValueError(
+                "validation source missing or hash mismatch in approved directory: "
+                f"{sample_id}"
+            )
+
+        sanitized_row = {
+            key: value for key, value in row.items() if key != "source_path"
+        }
+        sanitized_row["source_path"] = str(matches[0])
+        sanitized_rows.append(sanitized_row)
+
+    sanitized = {key: value for key, value in manifest.items() if key != "samples"}
+    sanitized["samples"] = sanitized_rows
+    return sanitized
+
+
+def _load_validation_samples(
+    manifest: dict[str, Any],
+    annotations_dir: Path,
+    validation_images_dir: Path,
+    sample_loader: Callable[[Path, Path, Path], list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    sanitized = _sanitized_validation_manifest(manifest, validation_images_dir)
+    temporary_manifest: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix="tactile-validation-audit-",
+            suffix=".json",
+            delete=False,
+        ) as manifest_file:
+            temporary_manifest = Path(manifest_file.name)
+            json.dump(
+                sanitized,
+                manifest_file,
+                ensure_ascii=False,
+                sort_keys=True,
+                allow_nan=False,
+            )
+        return sample_loader(
+            temporary_manifest,
+            annotations_dir,
+            validation_images_dir,
+        )
+    finally:
+        if temporary_manifest is not None:
+            temporary_manifest.unlink(missing_ok=True)
 
 
 def _blend_mask(
@@ -347,6 +446,20 @@ def audit(
     if args.output_dir.exists():
         raise FileExistsError(f"output directory already exists: {args.output_dir}")
 
+    if sample_loader is None:
+        sample_loader = validation_samples
+    if inference is None:
+        inference = infer_samples
+
+    manifest = json.loads(args.training_manifest.read_text(encoding="utf-8"))
+    samples = _load_validation_samples(
+        manifest,
+        args.annotations_dir,
+        args.validation_images_dir,
+        sample_loader,
+    )
+    samples = _validated_samples(samples, args.validation_images_dir)
+
     if candidate_validator is None:
         from verify_tactile_candidate import validate_candidate
 
@@ -355,23 +468,12 @@ def audit(
         from ultralytics import YOLO
 
         model_loader = YOLO
-    if sample_loader is None:
-        sample_loader = validation_samples
-    if inference is None:
-        inference = infer_samples
 
     candidate = candidate_validator(args.candidate_dir)
     config = json.loads(
         (args.candidate_dir / "training_config.json").read_text(encoding="utf-8")
     )
-    manifest = json.loads(args.training_manifest.read_text(encoding="utf-8"))
     validate_evaluation_manifest(config, manifest)
-    samples = sample_loader(
-        args.training_manifest,
-        args.annotations_dir,
-        args.validation_images_dir,
-    )
-    samples = _validated_samples(samples, args.validation_images_dir)
     model = model_loader(str(args.candidate_dir / "best.pt"))
     predictions = inference(model, samples, args.imgsz, min(args.confidences))
     predictions = sorted(predictions, key=lambda item: str(item["sample_id"]))

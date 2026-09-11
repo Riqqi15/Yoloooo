@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import sys
@@ -45,11 +46,6 @@ class AuditTactileValidationTest(unittest.TestCase):
         ):
             directory.mkdir(parents=True, exist_ok=True)
 
-        training_manifest = manifests_dir / "fixture.json"
-        training_manifest.write_text(
-            json.dumps({"dataset_version": "fixture"}),
-            encoding="utf-8",
-        )
         (candidate_dir / "training_config.json").write_text(
             json.dumps({"validation_manifest_version": "fixture"}),
             encoding="utf-8",
@@ -70,7 +66,7 @@ class AuditTactileValidationTest(unittest.TestCase):
             ),
         }
         scores = {"sample-a": 0.9, "sample-b": 0.4, "sample-c": 0.6}
-        samples = []
+        rows = []
         for sample_id in ("sample-b", "sample-c", "sample-a"):
             source = validation_images_dir / f"{sample_id}.png"
             self.assertTrue(
@@ -79,16 +75,32 @@ class AuditTactileValidationTest(unittest.TestCase):
                     np.full((48, 48, 3), 40, dtype=np.uint8),
                 )
             )
-            ground_truth = np.zeros((48, 48), dtype=np.uint8)
+            tactile = []
             if sample_id != "sample-c":
-                cv2.fillPoly(ground_truth, [polygons["sample-a"].astype(np.int32)], 255)
-            samples.append(
+                tactile = [
+                    {
+                        "label": "tactile_paving",
+                        "points": polygons["sample-a"].tolist(),
+                    }
+                ]
+            (annotations_dir / f"{sample_id}.json").write_text(
+                json.dumps({"tactile": tactile}),
+                encoding="utf-8",
+            )
+            rows.append(
                 {
                     "sample_id": sample_id,
-                    "source": source,
-                    "ground_truth": ground_truth,
+                    "source_path": str(root / "inert-provenance" / source.name),
+                    "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                    "split": "validation",
                 }
             )
+
+        training_manifest = manifests_dir / "fixture.json"
+        training_manifest.write_text(
+            json.dumps({"dataset_version": "fixture", "samples": rows}),
+            encoding="utf-8",
+        )
 
         def fake_inference(
             model: object,
@@ -99,6 +111,13 @@ class AuditTactileValidationTest(unittest.TestCase):
             self.assertIs(model, fake_model)
             self.assertEqual(imgsz, 640)
             self.assertEqual(min_confidence, 0.2)
+            self.assertEqual(
+                {
+                    Path(sample["source"]).resolve().parent
+                    for sample in ordered_samples
+                },
+                {validation_images_dir.resolve()},
+            )
             predictions = []
             for sample in reversed(ordered_samples):
                 sample_id = str(sample["sample_id"])
@@ -125,10 +144,9 @@ class AuditTactileValidationTest(unittest.TestCase):
         dependencies = {
             "candidate_validator": lambda path: {"status": "candidate_valid"},
             "model_loader": lambda path: fake_model,
-            "sample_loader": lambda manifest, annotations, images: list(samples),
             "inference": fake_inference,
         }
-        return args, dependencies, samples
+        return args, dependencies, rows
 
     def _audit_roots(self, root: Path) -> tuple[object, object, object]:
         return (
@@ -184,36 +202,163 @@ class AuditTactileValidationTest(unittest.TestCase):
 
             self.assertFalse(output.exists())
 
-    def test_external_validation_source_is_rejected_before_inference(self) -> None:
+    def test_manifest_source_path_is_inert_and_safe_copy_is_used(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_dir:
             root = Path(temporary_dir)
-            args, dependencies, samples = self._workflow_fixture(root)
-            external_source = root / "external.png"
-            self.assertTrue(
-                cv2.imwrite(
-                    str(external_source),
-                    np.zeros((48, 48, 3), dtype=np.uint8),
-                )
+            args, dependencies, rows = self._workflow_fixture(root)
+            sentinel = root / "external" / "protected-sentinel.jpg"
+            rows[0]["source_path"] = str(sentinel)
+            args.training_manifest.write_text(
+                json.dumps({"dataset_version": "fixture", "samples": rows}),
+                encoding="utf-8",
             )
-            samples[0]["source"] = external_source
-            inference = Mock(side_effect=AssertionError("inference must not run"))
-            dependencies["inference"] = inference
+            temporary_manifests = []
+
+            def recording_sample_loader(
+                manifest: Path,
+                annotations: Path,
+                images: Path,
+            ) -> list[dict[str, object]]:
+                temporary_manifests.append(manifest)
+                sanitized = json.loads(manifest.read_text(encoding="utf-8"))
+                sanitized_sources = {
+                    Path(row["source_path"]).resolve().parent
+                    for row in sanitized["samples"]
+                }
+                self.assertEqual(sanitized_sources, {images.resolve()})
+                return audit_module.validation_samples(manifest, annotations, images)
+
+            dependencies["sample_loader"] = recording_sample_loader
+            original_open = Path.open
+            original_resolve = Path.resolve
+            original_stat = Path.stat
+
+            def guarded_open(path: Path, *args: object, **kwargs: object) -> object:
+                if path == sentinel:
+                    raise AssertionError("external source_path was opened")
+                return original_open(path, *args, **kwargs)
+
+            def guarded_resolve(path: Path, *args: object, **kwargs: object) -> Path:
+                if path == sentinel:
+                    raise AssertionError("external source_path was resolved")
+                return original_resolve(path, *args, **kwargs)
+
+            def guarded_stat(path: Path, *args: object, **kwargs: object) -> object:
+                if path == sentinel:
+                    raise AssertionError("external source_path was stat'ed")
+                return original_stat(path, *args, **kwargs)
 
             manifests_patch, annotations_patch, datasets_patch = self._audit_roots(root)
-            with manifests_patch, annotations_patch, datasets_patch:
+            with (
+                manifests_patch,
+                annotations_patch,
+                datasets_patch,
+                patch.object(Path, "open", guarded_open),
+                patch.object(Path, "resolve", guarded_resolve),
+                patch.object(Path, "stat", guarded_stat),
+            ):
+                payload, overlay_inputs = audit(args, **dependencies)
+
+            self.assertEqual(payload["summary"]["validation_rows"], 3)
+            self.assertEqual(
+                {Path(item["source"]).parent for item, _, _ in overlay_inputs},
+                {args.validation_images_dir.resolve()},
+            )
+            self.assertEqual(len(temporary_manifests), 1)
+            self.assertFalse(temporary_manifests[0].exists())
+
+    def test_missing_or_hash_mismatched_safe_copy_fails_before_model_load(self) -> None:
+        for failure in ("missing", "hash_mismatch"):
+            with self.subTest(failure=failure):
+                with tempfile.TemporaryDirectory() as temporary_dir:
+                    root = Path(temporary_dir)
+                    args, dependencies, rows = self._workflow_fixture(root)
+                    source = args.validation_images_dir / "sample-b.png"
+                    if failure == "missing":
+                        source.unlink()
+                    else:
+                        rows[0]["source_sha256"] = "0" * 64
+                        args.training_manifest.write_text(
+                            json.dumps(
+                                {"dataset_version": "fixture", "samples": rows}
+                            ),
+                            encoding="utf-8",
+                        )
+                    candidate_validator = Mock(
+                        side_effect=AssertionError("candidate model must not load")
+                    )
+                    model_loader = Mock(
+                        side_effect=AssertionError("checkpoint must not load")
+                    )
+                    inference = Mock(
+                        side_effect=AssertionError("inference must not run")
+                    )
+                    dependencies.update(
+                        {
+                            "candidate_validator": candidate_validator,
+                            "model_loader": model_loader,
+                            "inference": inference,
+                        }
+                    )
+
+                    patches = self._audit_roots(root)
+                    with patches[0], patches[1], patches[2]:
+                        with self.assertRaisesRegex(
+                            ValueError,
+                            "validation source missing or hash mismatch in approved directory",
+                        ):
+                            audit(args, **dependencies)
+
+                    candidate_validator.assert_not_called()
+                    model_loader.assert_not_called()
+                    inference.assert_not_called()
+
+    def test_temporary_manifest_is_deleted_when_sample_loading_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_dir:
+            root = Path(temporary_dir)
+            args, dependencies, _ = self._workflow_fixture(root)
+            temporary_manifests = []
+
+            def fail_sample_loading(
+                manifest: Path,
+                annotations: Path,
+                images: Path,
+            ) -> list[dict[str, object]]:
+                self.assertTrue(manifest.exists())
+                temporary_manifests.append(manifest)
+                raise RuntimeError("injected sample loading failure")
+
+            candidate_validator = Mock(
+                side_effect=AssertionError("candidate model must not load")
+            )
+            dependencies.update(
+                {
+                    "candidate_validator": candidate_validator,
+                    "sample_loader": fail_sample_loading,
+                }
+            )
+
+            patches = self._audit_roots(root)
+            with patches[0], patches[1], patches[2]:
                 with self.assertRaisesRegex(
-                    ValueError,
-                    "validation source must be within validation images directory",
+                    RuntimeError,
+                    "injected sample loading failure",
                 ):
                     audit(args, **dependencies)
 
-            inference.assert_not_called()
+            candidate_validator.assert_not_called()
+            self.assertEqual(len(temporary_manifests), 1)
+            self.assertFalse(temporary_manifests[0].exists())
 
     def test_duplicate_sample_ids_are_rejected_before_inference(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_dir:
             root = Path(temporary_dir)
-            args, dependencies, samples = self._workflow_fixture(root)
-            samples[1]["sample_id"] = samples[0]["sample_id"]
+            args, dependencies, rows = self._workflow_fixture(root)
+            rows[1]["sample_id"] = rows[0]["sample_id"]
+            args.training_manifest.write_text(
+                json.dumps({"dataset_version": "fixture", "samples": rows}),
+                encoding="utf-8",
+            )
             inference = Mock(side_effect=AssertionError("inference must not run"))
             dependencies["inference"] = inference
 
@@ -224,14 +369,46 @@ class AuditTactileValidationTest(unittest.TestCase):
 
             inference.assert_not_called()
 
+    def test_all_sample_ids_are_validated_before_safe_copy_lookup(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_dir:
+            root = Path(temporary_dir)
+            args, dependencies, rows = self._workflow_fixture(root)
+            rows[1]["sample_id"] = "../escape"
+            args.training_manifest.write_text(
+                json.dumps({"dataset_version": "fixture", "samples": rows}),
+                encoding="utf-8",
+            )
+
+            patches = self._audit_roots(root)
+            with (
+                patches[0],
+                patches[1],
+                patches[2],
+                patch.object(
+                    Path,
+                    "glob",
+                    side_effect=AssertionError("safe-copy lookup started too early"),
+                ) as glob,
+            ):
+                with self.assertRaisesRegex(ValueError, "unsafe sample ID"):
+                    audit(args, **dependencies)
+
+            glob.assert_not_called()
+
     def test_unsafe_sample_ids_are_rejected_before_inference(self) -> None:
         unsafe_ids = ("../escape", "nested/sample", "sample..name")
         for unsafe_id in unsafe_ids:
             with self.subTest(sample_id=unsafe_id):
                 with tempfile.TemporaryDirectory() as temporary_dir:
                     root = Path(temporary_dir)
-                    args, dependencies, samples = self._workflow_fixture(root)
-                    samples[0]["sample_id"] = unsafe_id
+                    args, dependencies, rows = self._workflow_fixture(root)
+                    rows[0]["sample_id"] = unsafe_id
+                    args.training_manifest.write_text(
+                        json.dumps(
+                            {"dataset_version": "fixture", "samples": rows}
+                        ),
+                        encoding="utf-8",
+                    )
                     inference = Mock(
                         side_effect=AssertionError("inference must not run")
                     )
