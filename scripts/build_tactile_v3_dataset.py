@@ -186,6 +186,16 @@ def _reject_cross_split_hashes(entries: list[dict[str, Any]]) -> None:
         hash_splits[source_hash] = entry["split"]
 
 
+def _reject_cross_source_hashes(
+    public_entries: list[dict[str, Any]],
+    station_entries: list[dict[str, Any]],
+) -> None:
+    public_hashes = {entry["image_sha256"] for entry in public_entries}
+    for entry in station_entries:
+        if entry["image_sha256"] in public_hashes:
+            raise ValueError("duplicate image hash across public and station sources")
+
+
 def _build_source_plan(
     public_manifest_path: Path,
     public_cache: Path,
@@ -226,6 +236,7 @@ def _build_source_plan(
     ]
     _reject_duplicate_hashes(station_entries, "station source")
     _reject_cross_split_hashes(public_entries + station_entries)
+    _reject_cross_source_hashes(public_entries, station_entries)
 
     station_train = [entry for entry in station_entries if entry["split"] == "train"]
     station_validation = [

@@ -340,6 +340,54 @@ class BuildTactileV3DatasetTest(unittest.TestCase):
                     copy.assert_not_called()
                     self.assertFalse(output.exists())
 
+    def assert_same_split_cross_source_duplicate_rejected(
+        self, public_split: str, station_name: str
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            public_manifest, cache, station = self.make_fixture(root)
+            baseline = build_dataset(
+                public_manifest,
+                cache,
+                station,
+                root / "baseline",
+                public_to_station=4,
+                public_validation_count=2,
+            )
+            sample_id = next(
+                record["sample_id"]
+                for record in baseline["samples"]
+                if record["source"] == "public" and record["split"] == public_split
+            )
+            manifest = json.loads(public_manifest.read_text(encoding="utf-8"))
+            sample = next(
+                row for row in manifest["samples"] if row["sample_id"] == sample_id
+            )
+            public_image = cache / sample["image_cache_key"]
+            station_image = station / "images" / public_split / station_name
+            station_image.write_bytes(public_image.read_bytes())
+            output = root / "output"
+
+            with patch.object(builder, "_copy") as copy:
+                with self.assertRaisesRegex(ValueError, "public and station"):
+                    build_dataset(
+                        public_manifest,
+                        cache,
+                        station,
+                        output,
+                        public_to_station=4,
+                        public_validation_count=2,
+                    )
+
+            copy.assert_not_called()
+            self.assertFalse(output.exists())
+
+    def test_rejects_public_station_train_duplicate_before_copy(self) -> None:
+        self.assert_same_split_cross_source_duplicate_rejected("train", "s0.jpg")
+
+    def test_rejects_public_station_validation_duplicate_before_copy(self) -> None:
+        self.assert_same_split_cross_source_duplicate_rejected("val", "v.jpg")
+
     def test_rejects_station_content_shared_across_splits(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
