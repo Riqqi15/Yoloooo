@@ -15,6 +15,10 @@ def boundary_f1(
         raise ValueError("tolerance_px must be nonnegative")
     gt = ground_truth.astype(bool).astype(np.uint8)
     pred = prediction.astype(bool).astype(np.uint8)
+    if not gt.any() and not pred.any():
+        return 1.0
+    if not gt.any() or not pred.any():
+        return 0.0
     kernel = np.ones((3, 3), np.uint8)
     gt_edge = cv2.morphologyEx(gt, cv2.MORPH_GRADIENT, kernel)
     pred_edge = cv2.morphologyEx(pred, cv2.MORPH_GRADIENT, kernel)

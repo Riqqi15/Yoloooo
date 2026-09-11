@@ -18,11 +18,67 @@ class AuditTactileValidationTest(unittest.TestCase):
 
         self.assertEqual(boundary_f1(mask, mask, tolerance_px=1), 1.0)
 
+    def test_boundary_f1_for_two_empty_masks(self) -> None:
+        empty = np.zeros((5, 5), dtype=np.uint8)
+
+        self.assertEqual(boundary_f1(empty, empty), 1.0)
+
+    def test_boundary_f1_for_one_empty_mask(self) -> None:
+        empty = np.zeros((5, 5), dtype=np.uint8)
+        full = np.full((5, 5), 255, dtype=np.uint8)
+
+        for ground_truth, prediction in ((empty, full), (full, empty)):
+            with self.subTest(ground_truth_present=bool(ground_truth.any())):
+                self.assertEqual(boundary_f1(ground_truth, prediction), 0.0)
+
+    def test_boundary_f1_for_two_full_masks(self) -> None:
+        full = np.full((5, 5), 255, dtype=np.uint8)
+
+        self.assertEqual(boundary_f1(full, full), 1.0)
+
+    def test_boundary_f1_rejects_mismatched_shapes(self) -> None:
+        with self.assertRaisesRegex(ValueError, "^mask shapes must match$"):
+            boundary_f1(
+                np.zeros((5, 5), dtype=np.uint8),
+                np.zeros((6, 5), dtype=np.uint8),
+            )
+
+    def test_boundary_f1_rejects_negative_tolerance(self) -> None:
+        mask = np.zeros((5, 5), dtype=np.uint8)
+
+        with self.assertRaisesRegex(ValueError, "^tolerance_px must be nonnegative$"):
+            boundary_f1(mask, mask, tolerance_px=-1)
+
+    def test_boundary_f1_for_shift_within_tolerance(self) -> None:
+        ground_truth = np.zeros((12, 12), dtype=np.uint8)
+        prediction = np.zeros((12, 12), dtype=np.uint8)
+        ground_truth[3:8, 2:7] = 255
+        prediction[3:8, 3:8] = 255
+
+        self.assertEqual(
+            boundary_f1(ground_truth, prediction, tolerance_px=1),
+            1.0,
+        )
+
+    def test_boundary_f1_for_shift_beyond_tolerance(self) -> None:
+        ground_truth = np.zeros((12, 12), dtype=np.uint8)
+        prediction = np.zeros((12, 12), dtype=np.uint8)
+        ground_truth[3:8, 1:6] = 255
+        prediction[3:8, 6:11] = 255
+
+        self.assertLess(
+            boundary_f1(ground_truth, prediction, tolerance_px=1),
+            1.0,
+        )
+
     def test_failure_flags_for_missed_positive(self) -> None:
         self.assertEqual(failure_flags(True, False, 0.0), ["missed_positive"])
 
     def test_failure_flags_for_low_iou(self) -> None:
         self.assertEqual(failure_flags(True, True, 0.49), ["low_iou"])
+
+    def test_failure_flags_at_iou_threshold(self) -> None:
+        self.assertEqual(failure_flags(True, True, 0.50), [])
 
     def test_failure_flags_for_false_positive(self) -> None:
         self.assertEqual(failure_flags(False, True, None), ["false_positive"])
