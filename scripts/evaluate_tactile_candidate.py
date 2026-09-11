@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 import sys
 import time
 from collections.abc import Sequence
 from datetime import datetime, timezone
+from numbers import Real
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +17,19 @@ import numpy as np
 
 from baseline_object_inference import STOP_FAILURE
 from model_manifest import sha256_file
+
+
+def _validate_maximum_false_positive_rate(value: Any) -> float:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not math.isfinite(value)
+        or not 0.0 <= value <= 1.0
+    ):
+        raise ValueError(
+            "maximum_false_positive_rate must be a finite number within [0, 1]"
+        )
+    return float(value)
 
 
 def binary_iou(ground_truth: np.ndarray, prediction: np.ndarray) -> float:
@@ -49,6 +64,36 @@ def summarize_presence(pairs: Sequence[tuple[bool, bool]]) -> dict[str, float | 
         "false_positive_rate": false_positive / (false_positive + true_negative)
         if false_positive + true_negative
         else None,
+    }
+
+
+def deployment_gate(
+    report: dict[str, Any],
+    *,
+    minimum_recall: float,
+    minimum_mean_iou: float,
+    maximum_false_positive_rate: float,
+) -> dict[str, float | bool | str]:
+    maximum_false_positive_rate = _validate_maximum_false_positive_rate(
+        maximum_false_positive_rate
+    )
+    recall = report.get("recall")
+    mean_iou = report.get("mean_iou")
+    false_positive_rate = report.get("false_positive_rate")
+    passed = bool(
+        recall is not None
+        and mean_iou is not None
+        and false_positive_rate is not None
+        and recall >= minimum_recall
+        and mean_iou >= minimum_mean_iou
+        and false_positive_rate <= maximum_false_positive_rate
+    )
+    return {
+        "minimum_recall": minimum_recall,
+        "minimum_mean_iou": minimum_mean_iou,
+        "maximum_false_positive_rate": maximum_false_positive_rate,
+        "passed": passed,
+        "status": "mobile_export_allowed" if passed else "mobile_export_rejected",
     }
 
 
@@ -251,6 +296,9 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         raise FileExistsError(
             f"evaluation report already exists; refusing protected-set rerun: {args.output}"
         )
+    maximum_false_positive_rate = _validate_maximum_false_positive_rate(
+        args.maximum_false_positive_rate
+    )
 
     from ultralytics import YOLO
     from verify_tactile_candidate import validate_candidate
@@ -286,14 +334,6 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         model, protected, args.imgsz, locked_confidence
     )
     protected_report = threshold_report(protected_predictions, locked_confidence)
-    recall = protected_report["recall"]
-    mean_iou = protected_report["mean_iou"]
-    gate_passed = bool(
-        recall is not None
-        and mean_iou is not None
-        and recall >= args.minimum_recall
-        and mean_iou >= args.minimum_mean_iou
-    )
     return {
         "warning": "Offline model evaluation only. This does not authorize walking or deployment.",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -309,12 +349,12 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         "validation_thresholds": reports,
         "locked_threshold": {"confidence": locked_confidence, "mask_threshold": 0.5},
         "protected_test": protected_report,
-        "deployment_gate": {
-            "minimum_mean_iou": args.minimum_mean_iou,
-            "minimum_recall": args.minimum_recall,
-            "passed": gate_passed,
-            "status": "mobile_export_allowed" if gate_passed else "mobile_export_rejected",
-        },
+        "deployment_gate": deployment_gate(
+            protected_report,
+            minimum_recall=args.minimum_recall,
+            minimum_mean_iou=args.minimum_mean_iou,
+            maximum_false_positive_rate=maximum_false_positive_rate,
+        ),
     }
 
 
@@ -363,6 +403,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--minimum-mean-iou", type=float, default=0.75)
     parser.add_argument("--minimum-recall", type=float, default=0.90)
+    parser.add_argument("--maximum-false-positive-rate", type=float, default=0.50)
     args = parser.parse_args()
     if (
         args.imgsz <= 0
@@ -370,6 +411,12 @@ def parse_args() -> argparse.Namespace:
         or any(not 0.0 <= value <= 1.0 for value in args.confidences)
     ):
         parser.error("imgsz must be positive and confidences must be within [0, 1]")
+    try:
+        args.maximum_false_positive_rate = _validate_maximum_false_positive_rate(
+            args.maximum_false_positive_rate
+        )
+    except ValueError as error:
+        parser.error(f"--maximum-false-positive-rate: {error}")
     return args
 
 
