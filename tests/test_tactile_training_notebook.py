@@ -3,7 +3,42 @@ from __future__ import annotations
 import ast
 import json
 import unittest
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+
+
+def _parse_static_lfs_include(source: str) -> tuple[str, ...]:
+    tree = ast.parse(source)
+    assignments = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "LFS_INCLUDE"
+            for target in node.targets
+        )
+    ]
+    if len(assignments) != 1:
+        raise AssertionError("Cell 2 must assign LFS_INCLUDE exactly once")
+
+    expression = assignments[0].value
+    if not (
+        isinstance(expression, ast.Call)
+        and isinstance(expression.func, ast.Attribute)
+        and expression.func.attr == "join"
+        and isinstance(expression.func.value, ast.Constant)
+        and expression.func.value.value == ","
+        and len(expression.args) == 1
+        and not expression.keywords
+        and isinstance(expression.args[0], (ast.Tuple, ast.List))
+    ):
+        raise AssertionError("LFS_INCLUDE must be a static comma-joined sequence")
+
+    patterns = []
+    for element in expression.args[0].elts:
+        if not isinstance(element, ast.Constant) or not isinstance(element.value, str):
+            raise AssertionError("LFS_INCLUDE entries must be string constants")
+        patterns.append(element.value)
+    return tuple(patterns)
 
 
 NOTEBOOK = Path("notebooks/train_tactile_one_class_colab.ipynb")
@@ -288,32 +323,6 @@ class TactileTrainingNotebookTest(unittest.TestCase):
         self.assertEqual(len(manifest_loads), 1)
         self.assertIs(protected_value, manifest_loads[0])
 
-        lfs_assignments = [
-            node
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "LFS_INCLUDE"
-                for target in node.targets
-            )
-        ]
-        self.assertEqual(len(lfs_assignments), 1)
-        lfs_expression = lfs_assignments[0].value
-        self.assertIsInstance(lfs_expression, ast.Call)
-        self.assertIsInstance(lfs_expression.func, ast.Attribute)
-        self.assertEqual(static_string(lfs_expression.func.value), ",")
-        self.assertEqual(lfs_expression.func.attr, "join")
-        self.assertEqual(len(lfs_expression.args), 1)
-        self.assertIsInstance(lfs_expression.args[0], (ast.Tuple, ast.List))
-        lfs_patterns = [
-            static_string(element) for element in lfs_expression.args[0].elts
-        ]
-        for pattern in lfs_patterns:
-            self.assertNotEqual(
-                PurePosixPath(pattern).parts[:2],
-                ("data", "ground_truth"),
-            )
-
         script_names = [
             node.args[0].value
             for node in ast.walk(tree)
@@ -333,6 +342,19 @@ class TactileTrainingNotebookTest(unittest.TestCase):
         self.assertNotIn("evaluate_tactile_candidate.py", string_literals)
         self.assertFalse(
             any("threshold" in literal.casefold() for literal in string_literals)
+        )
+
+    def test_v4_notebook_lfs_include_is_exact_allowlist(self) -> None:
+        notebook = json.loads(V4_NOTEBOOK.read_text(encoding="utf-8"))
+        clone_source = "".join(notebook["cells"][1].get("source", []))
+        self.assertEqual(
+            _parse_static_lfs_include(clone_source),
+            (
+                "data/public/guidetwsi-rbar-v1/guidetwsi-rbar-v1.zip",
+                "data/public/guidetwsi-rbar-v1/sha256.txt",
+                "models/guidetwsi/yolo11n_tactile.pt",
+                "artifacts/datasets/station-tactile-v2/**",
+            ),
         )
 
 
