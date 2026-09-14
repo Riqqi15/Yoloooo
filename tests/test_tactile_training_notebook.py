@@ -7,6 +7,7 @@ from pathlib import Path
 
 NOTEBOOK = Path("notebooks/train_tactile_one_class_colab.ipynb")
 V3_NOTEBOOK = Path("notebooks/train_tactile_v3_public_colab.ipynb")
+V4_NOTEBOOK = Path("notebooks/train_tactile_v4_data_first_colab.ipynb")
 
 
 class TactileTrainingNotebookTest(unittest.TestCase):
@@ -107,6 +108,60 @@ class TactileTrainingNotebookTest(unittest.TestCase):
             if cell.get("cell_type") == "code":
                 self.assertIsNone(cell.get("execution_count"))
                 self.assertEqual(cell.get("outputs"), [])
+
+    def test_v4_notebook_has_clean_data_first_training_contract(self) -> None:
+        notebook = json.loads(V4_NOTEBOOK.read_text(encoding="utf-8"))
+        self.assertEqual(notebook["nbformat"], 4)
+        self.assertEqual(len(notebook["cells"]), 6)
+
+        sources = []
+        for index, cell in enumerate(notebook["cells"]):
+            self.assertEqual(cell.get("cell_type"), "code")
+            self.assertIsNone(cell.get("execution_count"))
+            self.assertEqual(cell.get("outputs"), [])
+            source = "".join(cell.get("source", []))
+            compile(source, f"v4-notebook-cell-{index}", "exec")
+            sources.append(source)
+        source = "\n".join(sources)
+
+        for required in (
+            "ultralytics==8.4.138",
+            "BRANCH = 'codex/tactile-v4-data-first'",
+            "GIT_LFS_SKIP_SMUDGE",
+            "--include",
+            "data/public/guidetwsi-rbar-v1/guidetwsi-rbar-v1.zip",
+            "data/public/guidetwsi-rbar-v1/sha256.txt",
+            "models/guidetwsi/yolo11n_tactile.pt",
+            "artifacts/datasets/station-tactile-v2/**",
+            "hashlib.sha256",
+            "PurePosixPath",
+            "TRAIN_RATIO = 1",
+            "tactile-v4-public1-station1-datafirst",
+            "tactile-one-class-v4-public1-station1-datafirst",
+            "build_tactile_v3_dataset.py",
+            "--protected-manifest",
+            "--imgsz",
+            "640",
+            "torch.cuda.is_available",
+            "shutil.rmtree(CANDIDATE_DIR)",
+            "REQUIRED_OUTPUTS",
+            "shutil.make_archive",
+            "files.download",
+        ):
+            self.assertIn(required, source)
+
+        for forbidden in (
+            "data/ground_truth",
+            "data/samples",
+            "evaluate_tactile_candidate.py",
+            "files.upload",
+            "threshold",
+            "masks",
+            "annotations",
+        ):
+            self.assertNotIn(forbidden, source)
+        self.assertNotIn("PROTECTED_MANIFEST.read", source)
+        self.assertEqual(source.count("files.download"), 1)
 
 
 if __name__ == "__main__":
