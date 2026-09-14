@@ -162,7 +162,7 @@ class TactileTrainingNotebookTest(unittest.TestCase):
 
         for required in (
             "ultralytics==8.4.138",
-            "BRANCH = 'codex/tactile-v4-data-first'",
+            "BRANCH = 'main'",
             "GIT_LFS_SKIP_SMUDGE",
             "--include",
             "data/public/guidetwsi-rbar-v1/guidetwsi-rbar-v1.zip",
