@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import ast
 import json
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 NOTEBOOK = Path("notebooks/train_tactile_one_class_colab.ipynb")
@@ -160,8 +161,179 @@ class TactileTrainingNotebookTest(unittest.TestCase):
             "annotations",
         ):
             self.assertNotIn(forbidden, source)
-        self.assertNotIn("PROTECTED_MANIFEST.read", source)
         self.assertEqual(source.count("files.download"), 1)
+
+    def test_v4_notebook_verifies_nonempty_candidate_before_archive(self) -> None:
+        notebook = json.loads(V4_NOTEBOOK.read_text(encoding="utf-8"))
+        final_source = "".join(notebook["cells"][5].get("source", []))
+        for required in (
+            "for artifact_name in REQUIRED_OUTPUTS:",
+            "artifact_path = CANDIDATE_DIR / artifact_name",
+            "not artifact_path.is_file()",
+            "artifact_path.is_symlink()",
+            "artifact_path.stat().st_size == 0",
+        ):
+            self.assertIn(required, final_source)
+
+        tree = ast.parse(final_source)
+        ordered_calls = []
+        for index, statement in enumerate(tree.body):
+            value = None
+            if isinstance(statement, ast.Expr):
+                value = statement.value
+            elif isinstance(statement, ast.Assign):
+                value = statement.value
+            if isinstance(value, ast.Call):
+                ordered_calls.append((index, value))
+
+        verifier_calls = [
+            (index, call)
+            for index, call in ordered_calls
+            if isinstance(call.func, ast.Name)
+            and call.func.id == "run_script"
+            and call.args
+            and isinstance(call.args[0], ast.Constant)
+            and call.args[0].value == "verify_tactile_candidate.py"
+        ]
+        archive_calls = [
+            (index, call)
+            for index, call in ordered_calls
+            if isinstance(call.func, ast.Attribute)
+            and isinstance(call.func.value, ast.Name)
+            and call.func.value.id == "shutil"
+            and call.func.attr == "make_archive"
+        ]
+        download_calls = [
+            (index, call)
+            for index, call in ordered_calls
+            if isinstance(call.func, ast.Attribute)
+            and isinstance(call.func.value, ast.Name)
+            and call.func.value.id == "files"
+            and call.func.attr == "download"
+        ]
+        self.assertEqual(len(verifier_calls), 1)
+        self.assertEqual(len(archive_calls), 1)
+        self.assertEqual(len(download_calls), 1)
+        self.assertEqual(len(verifier_calls[0][1].args), 2)
+        self.assertIsInstance(verifier_calls[0][1].args[1], ast.Name)
+        self.assertEqual(verifier_calls[0][1].args[1].id, "CANDIDATE_DIR")
+        self.assertLess(verifier_calls[0][0], archive_calls[0][0])
+        self.assertLess(archive_calls[0][0], download_calls[0][0])
+
+    def test_v4_notebook_isolates_protected_manifest_to_builder(self) -> None:
+        notebook = json.loads(V4_NOTEBOOK.read_text(encoding="utf-8"))
+        source = "\n".join(
+            "".join(cell.get("source", [])) for cell in notebook["cells"]
+        )
+        tree = ast.parse(source)
+
+        def static_string(node: ast.expr) -> str:
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                return node.value
+            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+                return static_string(node.left) + static_string(node.right)
+            self.fail(f"expected a static string expression, got {ast.dump(node)}")
+
+        manifest_assignments = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name)
+                and target.id == "PROTECTED_MANIFEST"
+                for target in node.targets
+            )
+        ]
+        self.assertEqual(len(manifest_assignments), 1)
+        manifest_expression = manifest_assignments[0].value
+        self.assertIsInstance(manifest_expression, ast.Call)
+        self.assertIsInstance(manifest_expression.func, ast.Attribute)
+        self.assertIsInstance(manifest_expression.func.value, ast.Name)
+        self.assertEqual(manifest_expression.func.value.id, "REPO")
+        self.assertEqual(manifest_expression.func.attr, "joinpath")
+        self.assertFalse(manifest_expression.keywords)
+        manifest_parts = [static_string(arg) for arg in manifest_expression.args]
+        self.assertEqual(manifest_parts, ["data", "ground_truth", "manifest.csv"])
+        self.assertEqual(
+            Path("/repo").joinpath(*manifest_parts),
+            Path("/repo/data/ground_truth/manifest.csv"),
+        )
+
+        manifest_loads = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Name)
+            and node.id == "PROTECTED_MANIFEST"
+            and isinstance(node.ctx, ast.Load)
+        ]
+        builder_calls = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "run_script"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and node.args[0].value == "build_tactile_v3_dataset.py"
+        ]
+        self.assertEqual(len(builder_calls), 1)
+        protected_flags = [
+            index
+            for index, argument in enumerate(builder_calls[0].args)
+            if isinstance(argument, ast.Constant)
+            and argument.value == "--protected-manifest"
+        ]
+        self.assertEqual(len(protected_flags), 1)
+        protected_value = builder_calls[0].args[protected_flags[0] + 1]
+        self.assertEqual(len(manifest_loads), 1)
+        self.assertIs(protected_value, manifest_loads[0])
+
+        lfs_assignments = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "LFS_INCLUDE"
+                for target in node.targets
+            )
+        ]
+        self.assertEqual(len(lfs_assignments), 1)
+        lfs_expression = lfs_assignments[0].value
+        self.assertIsInstance(lfs_expression, ast.Call)
+        self.assertIsInstance(lfs_expression.func, ast.Attribute)
+        self.assertEqual(static_string(lfs_expression.func.value), ",")
+        self.assertEqual(lfs_expression.func.attr, "join")
+        self.assertEqual(len(lfs_expression.args), 1)
+        self.assertIsInstance(lfs_expression.args[0], (ast.Tuple, ast.List))
+        lfs_patterns = [
+            static_string(element) for element in lfs_expression.args[0].elts
+        ]
+        for pattern in lfs_patterns:
+            self.assertNotEqual(
+                PurePosixPath(pattern).parts[:2],
+                ("data", "ground_truth"),
+            )
+
+        script_names = [
+            node.args[0].value
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "run_script"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ]
+        self.assertFalse(any(name.startswith("evaluate_") for name in script_names))
+        string_literals = [
+            node.value
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        ]
+        self.assertNotIn("evaluate_tactile_candidate.py", string_literals)
+        self.assertFalse(
+            any("threshold" in literal.casefold() for literal in string_literals)
+        )
 
 
 if __name__ == "__main__":
