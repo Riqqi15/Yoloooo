@@ -1,4 +1,4 @@
-# Handoff Model Tactile V3
+# Handoff Model Tactile V4 Data-First
 
 Dokumen ini adalah sumber konteks utama untuk teman atau Codex yang melanjutkan pekerjaan. Baca seluruh dokumen sebelum mengubah data, training, evaluasi, atau integrasi mobile.
 
@@ -27,7 +27,7 @@ Checkpoint `models/guidetwsi/yolo11n_tactile.pt` hanya pretrained untuk segmenta
 
 | Komponen | Model atau sumber | Tanggung jawab | Status |
 | --- | --- | --- | --- |
-| Tactile segmentation | Checkpoint GuideTWSI | Menghasilkan mask jalur tactile/blind path | Kandidat 2:1 selesai tetapi ditolak gate protected test |
+| Tactile segmentation | Checkpoint GuideTWSI | Menghasilkan mask jalur tactile/blind path | Kandidat V4 data-first 1:1 selesai tetapi ditolak gate protected test |
 | Object detection umum | YOLO11 pretrained COCO | Mendeteksi orang, kursi, tas, koper, meja, kendaraan, dan objek umum lain | Belum diintegrasikan dan dievaluasi |
 | Model hazard khusus stasiun | Dataset dan model khusus | Mendeteksi lubang, tepi peron, rel, celah peron-kereta, step-down/drop-off, dan penghalang di luar kelas COCO | Belum dilatih dan dievaluasi |
 | Depth/distance estimation | Sensor depth atau estimasi yang dikalibrasi | Mengukur jarak hingga target observasi 5 meter | Belum dikalibrasi; sistem tidak boleh menyebut jarak meter |
@@ -37,39 +37,48 @@ Objek yang memotong koridor tactile harus memicu peringatan. Hazard selalu menga
 
 ## Progres dan score terbaru
 
-Kandidat pembanding 2:1 selesai dilatih dan dievaluasi pada 11 September 2026. Training memakai Google Colab Tesla T4 selama 7.420,44 detik (2 jam 3 menit 40 detik), berhenti pada epoch 55 karena early stopping dari batas maksimum 80 epoch. Inisialisasi tetap memakai `models/guidetwsi/yolo11n_tactile.pt`, seed `42`, image size `640`, batch `8`, dan Ultralytics `8.4.138`.
+Kandidat V4 data-first rasio publik:station 1:1 selesai dilatih dan dievaluasi pada 15 September 2026. Training memakai Google Colab Tesla T4 selama 12.785 detik (3 jam 33 menit 05 detik), berhenti pada epoch 59 karena early stopping dari batas maksimum 80 epoch. Best checkpoint berasal dari epoch 44. Inisialisasi tetap memakai `models/guidetwsi/yolo11n_tactile.pt`, seed `42`, image size `640`, batch `8`, dan Ultralytics `8.4.138`.
 
-Artefak kandidat: `artifacts/candidates/tactile-one-class-v3-public2-station1`. SHA-256 `best.pt`: `acb3b61192ad4ca92cc05f00051b04287ad62d1931eed78930075e555027660c`.
+Artefak kandidat: `artifacts/candidates/tactile-one-class-v4-public1-station1-datafirst`. SHA-256 `best.pt`: `a47967425de2f9d6c7688a7ee941b165488083faaa656d82c4bbc92eff595f17`.
 
-### Training validation
+Manifest gabungan training yang direkonstruksi secara deterministik berada di `data/training/manifests/tactile-v4-public1-station1-datafirst.json`, dengan SHA-256 byte canonical LF `f811b40cb354117723cfa125c9824fa2e2043c615ce096a11bbebe74e59493d4`. Isinya mencatat 1.607 public train, 1.607 station train (45 unik, sisanya oversampling), 178 public validation, dan 13 station validation. Ringkasan audit validation lintas perangkat berada di `validation_audit_summary.json` dalam direktori kandidat.
 
-| Metric | Kandidat 4:1 | Kandidat 2:1 | Perubahan 2:1 |
+### Training validation V4
+
+| Metric | V3 2:1 | V4 data-first 1:1 | Perubahan V4 |
 | --- | ---: | ---: | ---: |
-| Box precision | 90.05% | 89.61% | -0.44 pp |
-| Box recall | 73.54% | 79.04% | +5.50 pp |
-| Box mAP50 | 83.78% | 85.45% | +1.67 pp |
-| Box mAP50-95 | 69.84% | 72.95% | +3.11 pp |
-| Mask precision | 89.58% | 94.11% | +4.53 pp |
-| Mask recall | 73.85% | 76.80% | +2.95 pp |
-| Mask mAP50 | **82.50%** | **85.75%** | **+3.25 pp** |
-| Mask mAP50-95 | **69.79%** | **73.01%** | **+3.22 pp** |
+| Mask precision | 94.11% | 90.48% | -3.63 pp |
+| Mask recall | 76.80% | 79.38% | +2.58 pp |
+| Mask mAP50 | 85.75% | 86.92% | +1.17 pp |
+| Mask mAP50-95 | 73.01% | 73.09% | +0.08 pp |
 
-### Protected test
+### Validation-only audit V4
 
-Protected test berisi 17 gambar: 11 positif dan 6 negatif. Threshold confidence `0.05` dipilih dari validation biasa lalu dikunci sebelum satu kali evaluasi protected. Protected ground truth tidak masuk training atau tuning.
+Threshold confidence `0.10` dipilih dari validation biasa dan dikunci sebelum protected test. Audit menghasilkan recall 85.71%, precision 100.00%, mean IoU 42.10%, false-positive rate 0.00%, dan mean boundary F1 31.58%. Terdapat tiga kasus yang ditandai: satu missed positive dan dua low IoU. Median latency adalah 214.99 ms pada Colab Tesla T4 dan 481.26 ms pada CPU lokal; perbedaan perangkat/runtime membuat angka latency tersebut tidak dapat dibandingkan sebagai perubahan model saja.
 
-| Metric | Kandidat 4:1 | Kandidat 2:1 | Target | Status 2:1 |
+### Protected test V4
+
+Protected test berisi 17 gambar: 11 positif dan 6 negatif. Protected ground truth tidak masuk training atau tuning. Evaluasi V4 dijalankan satu kali setelah threshold dikunci.
+
+| Metric | V3 2:1 | V4 data-first 1:1 | Target | Status V4 |
 | --- | ---: | ---: | ---: | --- |
-| Mask recall | 100.00% | **100.00%** | >= 90% | Lulus |
-| Positive mean IoU | 56.41% | **62.39%** | >= 75% | Gagal |
-| Precision | 64.71% | **78.57%** | Informasi | Tercatat |
-| False-positive rate | 100.00% | **50.00%** | <= 50% | Lulus di batas |
-| Median CPU latency | 92.1 ms | **105.1 ms** | Belum ditetapkan | Sementara |
+| Mask recall | 100.00% | **81.82%** | >= 90% | Gagal |
+| Positive mean IoU | 62.39% | **61.20%** | >= 75% | Gagal |
+| Precision | 78.57% | **81.82%** | Informasi | Tercatat |
+| False-positive rate | 50.00% | **33.33%** | <= 50% | Lulus |
+| Median CPU latency | 105.1 ms | **315.9 ms** | Belum ditetapkan | Tercatat |
 
-Kandidat 2:1 memperbaiki overlap mask dan mengurangi false positive, tetapi positive mean IoU masih 12,61 poin persentase di bawah gate. Hasil keseluruhan tetap **rejected / not mobile-ready**. Score ini hanya menilai segmentasi `tactile_paving`; score tidak membuktikan deteksi orang, objek umum, hazard stasiun, arah belok, atau jarak.
+V4 menurunkan false-positive rate, tetapi recall dan positive mean IoU memburuk pada protected test. Kandidat V4 tetap **rejected / not mobile-ready**. Score ini hanya menilai segmentasi `tactile_paving`; score tidak membuktikan deteksi orang, objek umum, hazard stasiun, arah belok, atau jarak.
+
+### Riwayat kandidat V3 2:1
+
+Kandidat V3 2:1 dilatih pada 11 September 2026 menggunakan Tesla T4 selama 7.420,44 detik (2 jam 3 menit 40 detik). Training berhenti pada epoch 55. Artefaknya berada di `artifacts/candidates/tactile-one-class-v3-public2-station1`, dengan SHA-256 `best.pt` `acb3b61192ad4ca92cc05f00051b04287ad62d1931eed78930075e555027660c`.
+
+Sebagai baseline historis, kandidat V3 4:1 memperoleh training mask mAP50 82.50%, protected recall 100.00%, dan protected mean IoU 56.41%. Angka lama ini dipertahankan untuk traceability, bukan sebagai score terbaru.
 
 ## Pekerjaan yang belum selesai
 
+- Kandidat V4 belum memenuhi gate protected test; jangan tuning ulang kandidat yang sama menggunakan hasil protected.
 - Tambah hard negative legal dan perbaiki polygon tanpa memakai protected ground truth untuk training atau tuning.
 - Latih dan evaluasi model hazard khusus stasiun secara terpisah.
 - Integrasikan YOLO11 COCO untuk objek umum, lalu ukur perilaku objek yang memotong koridor.
@@ -81,7 +90,7 @@ Kandidat 2:1 memperbaiki overlap mask dan mengurangi false positive, tetapi posi
 
 - Repository: `Riqqi15/Yoloooo`
 - Branch: `main`
-- Notebook: `notebooks/train_tactile_v3_public_colab.ipynb`
+- Notebook terbaru: `notebooks/train_tactile_v4_data_first_colab.ipynb`
 - Ultralytics: `8.4.138`
 - Seed: `42`
 - Image size: `640`
@@ -103,6 +112,9 @@ Notebook harus tetap bersih, tanpa output tersimpan, tanpa cell percobaan, tanpa
 | `artifacts/datasets/station-tactile-v2` | Dataset station yang sudah direview |
 | `artifacts/candidates/tactile-one-class-v3-public4-station1` | Kandidat 4:1 selesai dan ditolak gate |
 | `artifacts/candidates/tactile-one-class-v3-public2-station1` | Kandidat 2:1 selesai dan ditolak gate |
+| `artifacts/candidates/tactile-one-class-v4-public1-station1-datafirst` | Kandidat V4 data-first 1:1 selesai dan ditolak gate |
+| `data/training/manifests/tactile-v4-public1-station1-datafirst.json` | Manifest gabungan training V4 yang deterministik |
+| `notebooks/train_tactile_v4_data_first_colab.ipynb` | Notebook training V4 dengan konfigurasi data-first |
 
 ZIP publik memiliki SHA-256 `4796d2eea993f62b2db0934b3fe639c4d33b7bf481281509d33e3901c8dbd99e` dan tercatat berlisensi CC0/Public Domain. File besar disimpan melalui Git LFS. Mengganti ZIP mewajibkan pembaruan checksum, provenance, manifest, dan jumlah file secara bersamaan.
 
@@ -110,15 +122,12 @@ Foto sumber yang memiliki trolley sengaja dikeluarkan berdasarkan review penggun
 
 ## Yang harus dilakukan penerus
 
-1. Buka notebook dari branch `main` di Google Colab.
-2. Pilih runtime GPU dan pastikan `torch.cuda.is_available()` bernilai benar.
-3. Pilih **Jalankan semua**. Notebook akan mengambil LFS yang diperlukan, memeriksa checksum ZIP, mengekstrak 3.960 file, membangun dataset 2:1, lalu training.
-4. Jangan mengubah rasio, seed, split, threshold, atau hyperparameter dalam eksperimen pembanding pertama.
-5. Setelah selesai, pastikan bundle berisi `best.pt`, `metrics.json`, `training_config.json`, `MODEL_CARD.md`, dan `sha256.txt`.
-6. Unduh `tactile-one-class-v3-public2-station1.zip` dari cell terakhir.
-7. Kirim ZIP kandidat kepada pemilik repository. Jangan mengunggah protected ground truth ke Colab atau GitHub.
-8. Pemilik repository menjalankan protected evaluation lokal satu kali menggunakan threshold yang dipilih dari validation biasa.
-9. Bandingkan kandidat 2:1, kandidat 4:1, dan baseline memakai seluruh gate di bawah.
+1. Jangan menjalankan ulang protected test atau memilih threshold baru untuk checkpoint V4 saat ini.
+2. Kumpulkan dan review data training/validation legal baru, terutama positive station yang sulit dan hard negative, tanpa memakai protected ground truth.
+3. Perluas validation set secara immutable dan audit kebocoran scene atau near-duplicate antar-split.
+4. Latih kandidat baru hanya setelah review data selesai; kunci konfigurasi dan threshold dari validation biasa.
+5. Jalankan protected evaluation satu kali untuk checkpoint baru setelah seluruh keputusan tuning dikunci.
+6. Kerjakan object detector, hazard model, depth calibration, dan decision layer sebagai komponen terpisah; score tactile tidak mewakili komponen tersebut.
 
 ## Gate sebelum mobile export
 
@@ -137,12 +146,13 @@ Training mAP tinggi, file export berhasil dibuat, atau satu demo berhasil bukan 
 
 ## Roadmap improvement
 
-### Selesai — perbandingan awal 4:1 dan 2:1
+### Selesai - perbandingan awal 4:1, 2:1, dan V4 data-first 1:1
 
 - Kandidat 2:1 dilatih dengan konfigurasi terkunci dan bundle lulus validasi integritas.
 - Threshold dipilih dari validation biasa, lalu protected test dijalankan satu kali.
 - Kandidat 2:1 mengungguli 4:1 pada mask mAP dan protected mean IoU serta menurunkan false-positive rate.
-- Kedua kandidat tetap ditolak karena seluruh gate keselamatan belum lulus.
+- Kandidat V4 data-first 1:1 meningkatkan sedikit training mask mAP dan menurunkan protected false-positive rate, tetapi protected recall dan mean IoU tidak memenuhi gate.
+- Semua kandidat tetap ditolak karena seluruh gate keselamatan belum lulus.
 
 ### P0 — perbaiki false positive dan mask
 

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scope": "validation_only",
+  "validation_manifest": "data/training/manifests/station-tactile-v2.json",
+  "validation_manifest_sha256": "c5138828be62bc8dfd9f49227c968af490d828301c2d31acf36b2d374f4803b9",
+  "locked_threshold": {
+    "confidence": 0.1,
+    "mask_threshold": 0.5
+  },
+  "metrics": {
+    "true_positive": 6,
+    "false_negative": 1,
+    "false_positive": 0,
+    "true_negative": 6,
+    "precision": 1.0,
+    "recall": 0.8571428571428571,
+    "false_positive_rate": 0.0,
+    "mean_iou": 0.42096606505161416,
+    "mean_boundary_f1": 0.3158303037439883,
+    "flagged_rows": 3,
+    "flag_counts": {
+      "missed_positive": 1,
+      "low_iou": 2,
+      "false_positive": 0
+    }
+  },
+  "latency_runs": [
+    {
+      "environment": "Google Colab",
+      "accelerator": "Tesla T4",
+      "median_latency_ms": 214.991135
+    },
+    {
+      "environment": "local Windows",
+      "accelerator": "CPU",
+      "median_latency_ms": 481.2632
+    }
+  ],
+  "warning": "Latency is hardware and runtime specific. This validation-only audit does not approve deployment."
+}

@@ -1,0 +1,796 @@
+{
+  "warning": "Offline model evaluation only. This does not authorize walking or deployment.",
+  "created_at": "2026-09-15T12:41:11.306673+00:00",
+  "candidate": {
+    "status": "candidate_valid",
+    "candidate_dir": "D:\\Yoloooo\\.worktrees\\tactile-v4-data-first-impl\\artifacts\\candidates\\tactile-one-class-v4-public1-station1-datafirst",
+    "checkpoint_sha256": "a47967425de2f9d6c7688a7ee941b165488083faaa656d82c4bbc92eff595f17",
+    "dataset_version": "tactile-v4-public1-station1-datafirst",
+    "ultralytics_version": "8.4.138",
+    "task": "segment",
+    "labels": {
+      "0": "tactile_paving"
+    },
+    "warning": "Candidate integrity only; not approved for deployment."
+  },
+  "training_manifest": "data\\training\\manifests\\station-tactile-v2.json",
+  "training_manifest_sha256": "c5138828be62bc8dfd9f49227c968af490d828301c2d31acf36b2d374f4803b9",
+  "protected_manifest": "data\\ground_truth\\manifest.csv",
+  "protected_manifest_sha256": "d16c50acfcc5ce9c9245f82126c44a069e76b8e5426f6ca63f312ee5baa02cd7",
+  "protected_manifest_validation": {
+    "total_rows": 17,
+    "valid_annotated_rows": 17,
+    "valid_reviewed_rows": 17,
+    "provisional_rows": 0,
+    "human_reviewed_rows": 17,
+    "ambiguous_rows": 0,
+    "incomplete_rows": 0,
+    "invalid_rows": 0,
+    "positive_rows": 11,
+    "negative_rows": 6,
+    "errors": [],
+    "official_ready": true
+  },
+  "selection_policy": "highest validation recall, then mean IoU, then lowest false-positive rate",
+  "mask_threshold_note": "Ultralytics polygon outputs are already binarized; mask threshold is locked at 0.5.",
+  "imgsz": 640,
+  "validation_thresholds": [
+    {
+      "confidence": 0.05,
+      "mask_threshold": 0.5,
+      "true_positive": 6,
+      "false_negative": 1,
+      "false_positive": 1,
+      "true_negative": 5,
+      "precision": 0.8571428571428571,
+      "recall": 0.8571428571428571,
+      "false_positive_rate": 0.16666666666666666,
+      "mean_iou": 0.42096606505161416,
+      "median_latency_ms": 421.3836999988416,
+      "images": [
+        {
+          "sample_id": "229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.13053997625578254,
+          "latency_ms": 6618.753099999594
+        },
+        {
+          "sample_id": "49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.643362826229383,
+          "latency_ms": 425.36269999982323
+        },
+        {
+          "sample_id": "5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.0,
+          "latency_ms": 522.5518999995984
+        },
+        {
+          "sample_id": "62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 364.59839999952237
+        },
+        {
+          "sample_id": "702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 326.77740000144695
+        },
+        {
+          "sample_id": "8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 647.8083000001789
+        },
+        {
+          "sample_id": "9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 421.3836999988416
+        },
+        {
+          "sample_id": "aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7545211704381467,
+          "latency_ms": 314.43339999896125
+        },
+        {
+          "sample_id": "b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 477.5305000002845
+        },
+        {
+          "sample_id": "bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7313723369741538,
+          "latency_ms": 290.29480000099284
+        },
+        {
+          "sample_id": "d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 466.1842000004981
+        },
+        {
+          "sample_id": "f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.6869661454638327,
+          "latency_ms": 303.60400000063237
+        },
+        {
+          "sample_id": "fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9.jpg",
+          "ground_truth_present": false,
+          "prediction_present": true,
+          "iou": null,
+          "latency_ms": 333.30840000053286
+        }
+      ]
+    },
+    {
+      "confidence": 0.1,
+      "mask_threshold": 0.5,
+      "true_positive": 6,
+      "false_negative": 1,
+      "false_positive": 0,
+      "true_negative": 6,
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "false_positive_rate": 0.0,
+      "mean_iou": 0.42096606505161416,
+      "median_latency_ms": 421.3836999988416,
+      "images": [
+        {
+          "sample_id": "229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.13053997625578254,
+          "latency_ms": 6618.753099999594
+        },
+        {
+          "sample_id": "49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.643362826229383,
+          "latency_ms": 425.36269999982323
+        },
+        {
+          "sample_id": "5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.0,
+          "latency_ms": 522.5518999995984
+        },
+        {
+          "sample_id": "62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 364.59839999952237
+        },
+        {
+          "sample_id": "702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 326.77740000144695
+        },
+        {
+          "sample_id": "8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 647.8083000001789
+        },
+        {
+          "sample_id": "9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 421.3836999988416
+        },
+        {
+          "sample_id": "aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7545211704381467,
+          "latency_ms": 314.43339999896125
+        },
+        {
+          "sample_id": "b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 477.5305000002845
+        },
+        {
+          "sample_id": "bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7313723369741538,
+          "latency_ms": 290.29480000099284
+        },
+        {
+          "sample_id": "d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 466.1842000004981
+        },
+        {
+          "sample_id": "f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.6869661454638327,
+          "latency_ms": 303.60400000063237
+        },
+        {
+          "sample_id": "fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 333.30840000053286
+        }
+      ]
+    },
+    {
+      "confidence": 0.15,
+      "mask_threshold": 0.5,
+      "true_positive": 5,
+      "false_negative": 2,
+      "false_positive": 0,
+      "true_negative": 6,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "false_positive_rate": 0.0,
+      "mean_iou": 0.41877678434891097,
+      "median_latency_ms": 421.3836999988416,
+      "images": [
+        {
+          "sample_id": "229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.11521501133686035,
+          "latency_ms": 6618.753099999594
+        },
+        {
+          "sample_id": "49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.643362826229383,
+          "latency_ms": 425.36269999982323
+        },
+        {
+          "sample_id": "5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 522.5518999995984
+        },
+        {
+          "sample_id": "62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 364.59839999952237
+        },
+        {
+          "sample_id": "702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 326.77740000144695
+        },
+        {
+          "sample_id": "8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 647.8083000001789
+        },
+        {
+          "sample_id": "9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 421.3836999988416
+        },
+        {
+          "sample_id": "aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7545211704381467,
+          "latency_ms": 314.43339999896125
+        },
+        {
+          "sample_id": "b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 477.5305000002845
+        },
+        {
+          "sample_id": "bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7313723369741538,
+          "latency_ms": 290.29480000099284
+        },
+        {
+          "sample_id": "d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 466.1842000004981
+        },
+        {
+          "sample_id": "f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.6869661454638327,
+          "latency_ms": 303.60400000063237
+        },
+        {
+          "sample_id": "fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 333.30840000053286
+        }
+      ]
+    },
+    {
+      "confidence": 0.2,
+      "mask_threshold": 0.5,
+      "true_positive": 5,
+      "false_negative": 2,
+      "false_positive": 0,
+      "true_negative": 6,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "false_positive_rate": 0.0,
+      "mean_iou": 0.40337478313253367,
+      "median_latency_ms": 421.3836999988416,
+      "images": [
+        {
+          "sample_id": "229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.11521501133686035,
+          "latency_ms": 6618.753099999594
+        },
+        {
+          "sample_id": "49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.643362826229383,
+          "latency_ms": 425.36269999982323
+        },
+        {
+          "sample_id": "5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 522.5518999995984
+        },
+        {
+          "sample_id": "62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 364.59839999952237
+        },
+        {
+          "sample_id": "702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 326.77740000144695
+        },
+        {
+          "sample_id": "8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 647.8083000001789
+        },
+        {
+          "sample_id": "9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 421.3836999988416
+        },
+        {
+          "sample_id": "aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7545211704381467,
+          "latency_ms": 314.43339999896125
+        },
+        {
+          "sample_id": "b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 477.5305000002845
+        },
+        {
+          "sample_id": "bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7313723369741538,
+          "latency_ms": 290.29480000099284
+        },
+        {
+          "sample_id": "d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 466.1842000004981
+        },
+        {
+          "sample_id": "f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.5791521369491917,
+          "latency_ms": 303.60400000063237
+        },
+        {
+          "sample_id": "fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 333.30840000053286
+        }
+      ]
+    },
+    {
+      "confidence": 0.25,
+      "mask_threshold": 0.5,
+      "true_positive": 5,
+      "false_negative": 2,
+      "false_positive": 0,
+      "true_negative": 6,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "false_positive_rate": 0.0,
+      "mean_iou": 0.40337478313253367,
+      "median_latency_ms": 421.3836999988416,
+      "images": [
+        {
+          "sample_id": "229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\229c484660165220b25747206ca7546dcd241862cc7be29c6affcdbd0cef645f.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.11521501133686035,
+          "latency_ms": 6618.753099999594
+        },
+        {
+          "sample_id": "49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\49bdca6539d137006903ac858c40014a8ffa23531652ee525498e52009423627.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.643362826229383,
+          "latency_ms": 425.36269999982323
+        },
+        {
+          "sample_id": "5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\5162ec0f93335f9424f00709f14c6b7543dfc25ab13005fed4764bc02b05337e.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 522.5518999995984
+        },
+        {
+          "sample_id": "62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\62884723948ced16b2016310d8fb1350da7f03f96d64383a8c82d5dba77b15d1.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 364.59839999952237
+        },
+        {
+          "sample_id": "702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\702660ca68e7e24f0de8e0e8f62a1f6924a6d35503c3ab7a39b5b93e19b2a6c8.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 326.77740000144695
+        },
+        {
+          "sample_id": "8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\8b4e6d105a0e2a356858ea9d881f1177b5bbe61030d338a1b336971b4372b2b6.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 647.8083000001789
+        },
+        {
+          "sample_id": "9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\9b2bbbd4eedb8d9b65e2ca6a3ca4f251e06837ee48c6be3a967ef66fea27e099.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 421.3836999988416
+        },
+        {
+          "sample_id": "aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\aa8876af47c1b0ced4541b58ed25ce098c7cad259192801f002b009fd4ef8ce3.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7545211704381467,
+          "latency_ms": 314.43339999896125
+        },
+        {
+          "sample_id": "b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\b9e537726ed27ee0c8b1c59fcb76802523a8c94c4f9388156e83b49a2611b46d.jpg",
+          "ground_truth_present": true,
+          "prediction_present": false,
+          "iou": 0.0,
+          "latency_ms": 477.5305000002845
+        },
+        {
+          "sample_id": "bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\bfd3bb8be9f5140c431d6d63a403761f54e5c9d3ee8b1bb0e9469a30ab120459.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.7313723369741538,
+          "latency_ms": 290.29480000099284
+        },
+        {
+          "sample_id": "d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\d4bad38985b6aa2f46f4d898d1e5bd1a0e25760e482d88012aaceb41f8577003.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 466.1842000004981
+        },
+        {
+          "sample_id": "f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\f38db5271db6c0a9af56b6e701b8794d26ce26d7b40548e2d2af1feb5be48da6.jpg",
+          "ground_truth_present": true,
+          "prediction_present": true,
+          "iou": 0.5791521369491917,
+          "latency_ms": 303.60400000063237
+        },
+        {
+          "sample_id": "fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9",
+          "source": "artifacts\\datasets\\station-tactile-v2\\tactile\\images\\val\\fa2d972708cc8e1f91b98c1853d5b5e206ddce64e29658ee3a236f5540f2ffb9.jpg",
+          "ground_truth_present": false,
+          "prediction_present": false,
+          "iou": null,
+          "latency_ms": 333.30840000053286
+        }
+      ]
+    }
+  ],
+  "locked_threshold": {
+    "confidence": 0.1,
+    "mask_threshold": 0.5
+  },
+  "protected_test": {
+    "confidence": 0.1,
+    "mask_threshold": 0.5,
+    "true_positive": 9,
+    "false_negative": 2,
+    "false_positive": 2,
+    "true_negative": 4,
+    "precision": 0.8181818181818182,
+    "recall": 0.8181818181818182,
+    "false_positive_rate": 0.3333333333333333,
+    "mean_iou": 0.6120360991184266,
+    "median_latency_ms": 315.9302000003663,
+    "images": [
+      {
+        "sample_id": "images (1).jpg",
+        "source": "data\\samples\\images (1).jpg",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.8480688692415077,
+        "latency_ms": 261.2671999995655
+      },
+      {
+        "sample_id": "images (2).jpg",
+        "source": "data\\samples\\images (2).jpg",
+        "ground_truth_present": false,
+        "prediction_present": false,
+        "iou": null,
+        "latency_ms": 306.2045999995462
+      },
+      {
+        "sample_id": "images (3).jpg",
+        "source": "data\\samples\\images (3).jpg",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.773209549071618,
+        "latency_ms": 236.18590000114636
+      },
+      {
+        "sample_id": "images (4).jpg",
+        "source": "data\\samples\\images (4).jpg",
+        "ground_truth_present": false,
+        "prediction_present": true,
+        "iou": null,
+        "latency_ms": 327.622099999644
+      },
+      {
+        "sample_id": "images.jpg",
+        "source": "data\\samples\\images.jpg",
+        "ground_truth_present": false,
+        "prediction_present": true,
+        "iou": null,
+        "latency_ms": 218.8086000005569
+      },
+      {
+        "sample_id": "jakarta-indonesia-may-142025-commuter-260nw-2627152495.webp",
+        "source": "data\\samples\\jakarta-indonesia-may-142025-commuter-260nw-2627152495.webp",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.8559544658493871,
+        "latency_ms": 315.9302000003663
+      },
+      {
+        "sample_id": "livery-bernuansa-merah-putih-menghiasi-rangkaian-ka-yang-melayani-perjalanan-di-wilayah-kai-daop-8-surabaya-dalam-rangka-semarak-hut-ke-81-kemerdekaan-ri-2026-kai-QtAkk.webp",
+        "source": "data\\samples\\livery-bernuansa-merah-putih-menghiasi-rangkaian-ka-yang-melayani-perjalanan-di-wilayah-kai-daop-8-surabaya-dalam-rangka-semarak-hut-ke-81-kemerdekaan-ri-2026-kai-QtAkk.webp",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.810460506251906,
+        "latency_ms": 277.7243999989878
+      },
+      {
+        "sample_id": "Peron jalur satu Stasiun Catang pada April 2026.jpg",
+        "source": "data\\samples\\Peron jalur satu Stasiun Catang pada April 2026.jpg",
+        "ground_truth_present": false,
+        "prediction_present": false,
+        "iou": null,
+        "latency_ms": 408.64110000075016
+      },
+      {
+        "sample_id": "Peron Stasiun ANgke.jpg",
+        "source": "data\\samples\\Peron Stasiun ANgke.jpg",
+        "ground_truth_present": true,
+        "prediction_present": false,
+        "iou": 0.0,
+        "latency_ms": 662.9118999990169
+      },
+      {
+        "sample_id": "Peron Stasiun Pasar Minggu 2026.jpg",
+        "source": "data\\samples\\Peron Stasiun Pasar Minggu 2026.jpg",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.5110586115454108,
+        "latency_ms": 523.1856999998854
+      },
+      {
+        "sample_id": "Pintu Gerbang Stasiun Lrt Rawamangun Februari 2026.png",
+        "source": "data\\samples\\Pintu Gerbang Stasiun Lrt Rawamangun Februari 2026.png",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.8863458528951487,
+        "latency_ms": 465.3739000004862
+      },
+      {
+        "sample_id": "Stasiun Pakisaji 2026.jpg",
+        "source": "data\\samples\\Stasiun Pakisaji 2026.jpg",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.8573034573034573,
+        "latency_ms": 516.8768000003183
+      },
+      {
+        "sample_id": "Stasiun Sumberpucung 2026.jpg",
+        "source": "data\\samples\\Stasiun Sumberpucung 2026.jpg",
+        "ground_truth_present": false,
+        "prediction_present": false,
+        "iou": null,
+        "latency_ms": 486.572799998612
+      },
+      {
+        "sample_id": "stasiun-jaksel.webp",
+        "source": "data\\samples\\stasiun-jaksel.webp",
+        "ground_truth_present": true,
+        "prediction_present": false,
+        "iou": 0.0,
+        "latency_ms": 241.49709999983315
+      },
+      {
+        "sample_id": "stasiun_tanah_abang_-_bisniscom_dwi_rachmawati_1712569176.webp",
+        "source": "data\\samples\\stasiun_tanah_abang_-_bisniscom_dwi_rachmawati_1712569176.webp",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.8535772169483676,
+        "latency_ms": 285.2707999991253
+      },
+      {
+        "sample_id": "sudut-stasiun-bandung.jpg",
+        "source": "data\\samples\\sudut-stasiun-bandung.jpg",
+        "ground_truth_present": false,
+        "prediction_present": false,
+        "iou": null,
+        "latency_ms": 223.47349999836297
+      },
+      {
+        "sample_id": "Tampak dalam Stasiun Slawi, 2026.jpg",
+        "source": "data\\samples\\Tampak dalam Stasiun Slawi, 2026.jpg",
+        "ground_truth_present": true,
+        "prediction_present": true,
+        "iou": 0.33641856119588914,
+        "latency_ms": 700.5761000000348
+      }
+    ]
+  },
+  "deployment_gate": {
+    "minimum_recall": 0.9,
+    "minimum_mean_iou": 0.75,
+    "maximum_false_positive_rate": 0.5,
+    "passed": false,
+    "status": "mobile_export_rejected"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "dataset_yaml": "/content/Yoloooo/artifacts/datasets/tactile-v4-public1-station1-datafirst/dataset.yaml",
+  "dataset_version": "tactile-v4-public1-station1-datafirst",
+  "dataset_manifest": "data/training/manifests/tactile-v4-public1-station1-datafirst.json",
+  "dataset_manifest_sha256": "f811b40cb354117723cfa125c9824fa2e2043c615ce096a11bbebe74e59493d4",
+  "validation_manifest_version": "station-tactile-v2",
+  "init_checkpoint": "/content/Yoloooo/models/guidetwsi/yolo11n_tactile.pt",
+  "init_checkpoint_sha256": "79f0bb39a354dd66d367bb5b97184df626c85f91568456e099e49a8cdbfcd878",
+  "run_name": "tactile-one-class-v4-public1-station1-datafirst",
+  "runs_root": "/content/Yoloooo/runs/segment",
+  "seed": 42,
+  "imgsz": 640,
+  "epochs": 80,
+  "batch": 8,
+  "patience": 15,
+  "device": "0",
+  "workers": 0,
+  "ultralytics_version": "8.4.138"
+}
