@@ -11,6 +11,7 @@ from typing import Any
 
 from baseline_object_inference import IMAGE_SUFFIXES, STOP_FAILURE
 from build_training_manifest import image_dhash
+from cli_paths import resolve_cli_path
 from model_manifest import sha256_file
 from training_label_gate import (
     annotation_path,
@@ -167,7 +168,17 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--protected-test-dir", type=Path, default=Path("data/samples"))
     parser.add_argument("--near-duplicate-threshold", type=int, default=5)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.input = [
+        [resolve_cli_path(a), resolve_cli_path(b), resolve_cli_path(c)]
+        for a, b, c in args.input
+    ]
+    args.output_manifest = resolve_cli_path(args.output_manifest)
+    args.output_annotations = resolve_cli_path(args.output_annotations)
+    args.output_reviews = resolve_cli_path(args.output_reviews)
+    args.taxonomy = resolve_cli_path(args.taxonomy)
+    args.protected_test_dir = resolve_cli_path(args.protected_test_dir)
+    return args
 
 
 def main() -> int:

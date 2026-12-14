@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import sha256_file
 
 
@@ -383,7 +384,12 @@ def parse_args() -> argparse.Namespace:
         default=Path("data/public/guidetwsi-rbar-v1/provenance.json"),
     )
     parser.add_argument("--workers", type=int, default=8)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.output = resolve_optional_cli_path(args.output)
+    args.inventory = resolve_optional_cli_path(args.inventory)
+    args.cache = resolve_cli_path(args.cache)
+    args.provenance = resolve_cli_path(args.provenance)
+    return args
 
 
 def main() -> int:

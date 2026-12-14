@@ -9,6 +9,7 @@ from typing import Any
 from ultralytics import YOLO
 
 from baseline_object_inference import STOP_FAILURE
+from cli_paths import resolve_cli_path
 from model_manifest import sha256_file
 
 
@@ -101,7 +102,9 @@ def parse_args() -> argparse.Namespace:
         description="Verify a one-class tactile segmentation candidate bundle."
     )
     parser.add_argument("candidate_dir", type=Path)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.candidate_dir = resolve_cli_path(args.candidate_dir)
+    return args
 
 
 def main() -> int:

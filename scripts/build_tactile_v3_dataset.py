@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from acquire_guidetwsi_subset import IMAGE_SUFFIXES
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import sha256_file
 
 SHA256_PATTERN = re.compile(r"[0-9a-fA-F]{64}")
@@ -445,7 +446,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--dataset-version")
     parser.add_argument("--protected-manifest", type=Path)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.public_manifest = resolve_cli_path(args.public_manifest)
+    args.public_cache = resolve_cli_path(args.public_cache)
+    args.station_root = resolve_cli_path(args.station_root)
+    args.output_root = resolve_cli_path(args.output_root)
+    args.manifest_output = resolve_cli_path(args.manifest_output)
+    args.protected_manifest = resolve_optional_cli_path(args.protected_manifest)
+    return args
 
 
 def main() -> int:

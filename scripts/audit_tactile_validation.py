@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 from baseline_object_inference import STOP_FAILURE
+from cli_paths import resolve_cli_path
 from evaluate_tactile_candidate import (
     binary_iou,
     infer_samples,
@@ -630,6 +631,11 @@ def parse_args() -> argparse.Namespace:
         or any(not 0.0 <= value <= 1.0 for value in args.confidences)
     ):
         parser.error("imgsz must be positive and confidences must be within [0, 1]")
+    args.candidate_dir = resolve_cli_path(args.candidate_dir)
+    args.training_manifest = resolve_cli_path(args.training_manifest)
+    args.annotations_dir = resolve_cli_path(args.annotations_dir)
+    args.validation_images_dir = resolve_cli_path(args.validation_images_dir)
+    args.output_dir = resolve_cli_path(args.output_dir)
     return args
 
 

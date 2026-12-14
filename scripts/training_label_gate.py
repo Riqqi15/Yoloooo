@@ -17,6 +17,7 @@ import cv2
 import numpy as np
 
 from baseline_object_inference import IMAGE_SUFFIXES, STOP_FAILURE
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import sha256_file
 
 
@@ -481,7 +482,17 @@ def parse_args() -> argparse.Namespace:
     ambiguous.add_argument("--reason", required=True)
     export = commands.add_parser("export")
     export.add_argument("--output-dir", type=Path, required=True)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.manifest = resolve_cli_path(args.manifest)
+    args.annotations_dir = resolve_cli_path(args.annotations_dir)
+    args.review_manifest = resolve_cli_path(args.review_manifest)
+    args.taxonomy = resolve_cli_path(args.taxonomy)
+    args.protected_test_dir = resolve_cli_path(args.protected_test_dir)
+    if args.command == "validate":
+        args.output = resolve_optional_cli_path(args.output)
+    elif args.command in {"render", "export"}:
+        args.output_dir = resolve_cli_path(args.output_dir)
+    return args
 
 
 def run(args: argparse.Namespace) -> int:

@@ -9,6 +9,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from cli_paths import resolve_cli_path
+
 
 API = "https://commons.wikimedia.org/w/api.php"
 ALLOWED_LICENSES = {
@@ -113,6 +115,7 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--count", type=int, default=20)
     args = parser.parse_args()
+    args.output_dir = resolve_cli_path(args.output_dir)
     print(json.dumps(collect(args.output_dir, args.count), indent=2))
     return 0
 

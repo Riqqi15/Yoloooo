@@ -10,6 +10,7 @@ from typing import Any
 
 import cv2
 
+from cli_paths import resolve_cli_path
 from baseline_object_inference import (
     IMAGE_SUFFIXES,
     STOP_FAILURE,
@@ -117,6 +118,12 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.imgsz <= 0 or args.warmup < 0 or not 0.0 <= args.confidence <= 1.0:
         parser.error("imgsz must be positive, warmup nonnegative, confidence within [0, 1]")
+    args.source_dir = resolve_cli_path(args.source_dir)
+    args.scope_file = resolve_cli_path(args.scope_file)
+    args.output_dir = resolve_cli_path(args.output_dir)
+    args.object_model = str(resolve_cli_path(args.object_model))
+    args.tactile_model = resolve_cli_path(args.tactile_model)
+    args.model_manifest = resolve_cli_path(args.model_manifest)
     return args
 
 

@@ -15,6 +15,7 @@ import numpy as np
 
 from baseline_object_inference import STOP_FAILURE
 from baseline_tactile_inference import sha256_file
+from cli_paths import resolve_cli_path
 from evaluate_samples import output_name
 from ground_truth_manifest import (
     ANNOTATION_ORIGINS,
@@ -180,7 +181,10 @@ def parse_args() -> argparse.Namespace:
         default="ai_assisted",
     )
     parser.add_argument("--batch-id")
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.annotations = resolve_cli_path(args.annotations)
+    args.manifest = resolve_cli_path(args.manifest)
+    return args
 
 
 def run(args: argparse.Namespace) -> int:

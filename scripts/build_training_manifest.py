@@ -12,6 +12,7 @@ from typing import Any
 import cv2
 
 from baseline_object_inference import IMAGE_SUFFIXES, STOP_FAILURE
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import sha256_file
 
 
@@ -190,7 +191,12 @@ def parse_args() -> argparse.Namespace:
         "--protected-test-dir", type=Path, default=Path("data/samples")
     )
     parser.add_argument("--output", type=Path)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.metadata = resolve_cli_path(args.metadata)
+    args.source_dir = resolve_cli_path(args.source_dir)
+    args.protected_test_dir = resolve_cli_path(args.protected_test_dir)
+    args.output = resolve_optional_cli_path(args.output)
+    return args
 
 
 def run(args: argparse.Namespace) -> int:

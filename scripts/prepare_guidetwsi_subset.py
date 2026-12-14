@@ -13,6 +13,7 @@ import cv2
 
 from acquire_guidetwsi_subset import DATASET_HANDLE, IMAGE_SUFFIXES, validate_source
 from build_training_manifest import image_dhash
+from cli_paths import resolve_cli_path
 from model_manifest import sha256_file
 
 
@@ -209,7 +210,13 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("data/training/manifests/guidetwsi-rbar-2k-v1.json"),
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.provenance = resolve_cli_path(args.provenance)
+    args.cache = resolve_cli_path(args.cache)
+    args.protected_dir = resolve_cli_path(args.protected_dir)
+    args.existing_images = resolve_cli_path(args.existing_images)
+    args.output = resolve_cli_path(args.output)
+    return args
 
 
 def _images_under(root: Path) -> list[Path]:

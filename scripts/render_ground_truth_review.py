@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 from baseline_object_inference import STOP_FAILURE, write_metrics
+from cli_paths import resolve_cli_path
 from evaluate_samples import output_name, write_image
 from ground_truth_manifest import read_manifest
 
@@ -74,7 +75,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir", type=Path, default=Path("runs/ground-truth-review")
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.manifest = resolve_cli_path(args.manifest)
+    args.output_dir = resolve_cli_path(args.output_dir)
+    return args
 
 
 def main() -> int:

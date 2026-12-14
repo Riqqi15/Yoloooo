@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 from baseline_object_inference import STOP_FAILURE
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import sha256_file
 
 
@@ -444,6 +445,12 @@ def parse_args() -> argparse.Namespace:
             )
         except ValueError as error:
             parser.error(f"--{attribute.replace('_', '-')}: {error}")
+    args.candidate_dir = resolve_cli_path(args.candidate_dir)
+    args.training_manifest = resolve_cli_path(args.training_manifest)
+    args.annotations_dir = resolve_cli_path(args.annotations_dir)
+    args.validation_images_dir = resolve_optional_cli_path(args.validation_images_dir)
+    args.protected_manifest = resolve_cli_path(args.protected_manifest)
+    args.output = resolve_cli_path(args.output)
     return args
 
 

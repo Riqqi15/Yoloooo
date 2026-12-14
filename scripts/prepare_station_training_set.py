@@ -10,6 +10,7 @@ from typing import Any
 import cv2
 
 from baseline_object_inference import IMAGE_SUFFIXES, STOP_FAILURE
+from cli_paths import resolve_cli_path
 from model_manifest import sha256_file
 from training_label_gate import load_taxonomy, validate_annotation
 
@@ -243,7 +244,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--taxonomy", type=Path, default=Path("data/training/taxonomy_tactile_v1.json")
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.source_dir = resolve_cli_path(args.source_dir)
+    args.metadata = resolve_cli_path(args.metadata)
+    args.annotations_dir = resolve_cli_path(args.annotations_dir)
+    args.taxonomy = resolve_cli_path(args.taxonomy)
+    return args
 
 
 def main() -> int:

@@ -5,6 +5,8 @@ import csv
 import json
 from pathlib import Path
 
+from cli_paths import resolve_cli_path
+
 # Coordinates are normalized (x / width, y / height). These are deliberately
 # provisional polygons: the owner must inspect and correct them in LabelMe.
 POLYGONS: dict[str, list[list[tuple[float, float]]]] = {
@@ -109,6 +111,8 @@ def main() -> int:
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.images = resolve_cli_path(args.images)
+    args.output = resolve_cli_path(args.output)
     print(json.dumps(make_annotations(args.images, args.output), indent=2))
     return 0
 

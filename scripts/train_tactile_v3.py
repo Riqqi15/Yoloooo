@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from cli_paths import resolve_cli_path
 from model_manifest import sha256_file
 
 
@@ -173,7 +174,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--dry-run", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.dataset = resolve_cli_path(args.dataset)
+    args.checkpoint = resolve_cli_path(args.checkpoint)
+    args.runs_root = resolve_cli_path(args.runs_root)
+    args.candidate_root = resolve_cli_path(args.candidate_root)
+    return args
 
 
 def main() -> int:

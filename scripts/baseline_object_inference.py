@@ -16,6 +16,7 @@ import numpy as np
 if TYPE_CHECKING:
     from ultralytics import YOLO
 
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import (
     DEFAULT_MODEL_MANIFEST,
     normalize_labels,
@@ -82,6 +83,12 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.imgsz <= 0 or args.warmup < 0 or args.runs < 1 or not 0.0 <= args.confidence <= 1.0:
         parser.error("imgsz/runs must be positive, warmup nonnegative, confidence within [0, 1]")
+    if not args.source.isdecimal():
+        args.source = str(resolve_cli_path(args.source))
+    args.model = str(resolve_cli_path(args.model))
+    args.model_manifest = resolve_cli_path(args.model_manifest)
+    args.output = resolve_optional_cli_path(args.output)
+    args.metrics = resolve_cli_path(args.metrics)
     return args
 
 

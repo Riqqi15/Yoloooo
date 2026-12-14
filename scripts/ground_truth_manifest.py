@@ -13,6 +13,7 @@ import numpy as np
 
 from baseline_object_inference import STOP_FAILURE
 from baseline_tactile_inference import sha256_file
+from cli_paths import resolve_cli_path
 from evaluate_samples import output_name
 
 LEGACY_FIELDS = [
@@ -342,7 +343,11 @@ def parse_args() -> argparse.Namespace:
     )
     ambiguous_parser.add_argument("--reason", required=True)
     ambiguous_parser.add_argument("--samples", nargs="+", required=True)
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.manifest = resolve_cli_path(args.manifest)
+    if args.command == "prepare":
+        args.report = resolve_cli_path(args.report)
+    return args
 
 
 def run(args: argparse.Namespace) -> int:

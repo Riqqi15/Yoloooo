@@ -12,6 +12,7 @@ import numpy as np
 
 from baseline_object_inference import STOP_FAILURE, write_metrics
 from baseline_tactile_inference import sha256_file
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from ground_truth_manifest import read_manifest, validate_rows
 from model_manifest import verify_model_entry
 
@@ -210,7 +211,11 @@ def parse_args() -> argparse.Namespace:
         "--output", type=Path
     )
     parser.add_argument("--allow-provisional", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.manifest = resolve_cli_path(args.manifest)
+    args.predictions = resolve_cli_path(args.predictions)
+    args.output = resolve_optional_cli_path(args.output)
+    return args
 
 
 def run(args: argparse.Namespace) -> int:

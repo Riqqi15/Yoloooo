@@ -21,6 +21,7 @@ from baseline_object_inference import (
     timing_summary,
     write_metrics,
 )
+from cli_paths import resolve_cli_path, resolve_optional_cli_path
 from model_manifest import (
     DEFAULT_MODEL_MANIFEST,
     normalize_labels,
@@ -104,6 +105,11 @@ def parse_args() -> argparse.Namespace:
         parser.error(
             "imgsz/runs must be positive, warmup nonnegative, confidence within [0, 1]"
         )
+    args.source = str(resolve_cli_path(args.source))
+    args.model = resolve_cli_path(args.model)
+    args.model_manifest = resolve_cli_path(args.model_manifest)
+    args.output = resolve_optional_cli_path(args.output)
+    args.metrics = resolve_cli_path(args.metrics)
     return args
 
 
