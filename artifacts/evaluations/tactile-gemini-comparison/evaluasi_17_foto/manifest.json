@@ -1,0 +1,138 @@
+[
+  {
+    "foto": "foto_01.jpg",
+    "mime": "image/jpeg",
+    "sha256": "6e67dae7feddd956b62e7661304716d2428e578045b00b5da8571f44f003bf2c",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_02.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e1b84780011a136382d1b3d1f7a8ee12800322981b7ad30852901f8dd23b6f47",
+    "aktual": false,
+    "awal_arsip": false,
+    "v4_arsip": false
+  },
+  {
+    "foto": "foto_03.jpg",
+    "mime": "image/jpeg",
+    "sha256": "885311125ddf800a3fb13dd000e4694d6ad5f70d4be772153c1a4d6f7e61fdc7",
+    "aktual": true,
+    "awal_arsip": false,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_04.jpg",
+    "mime": "image/jpeg",
+    "sha256": "2b9980a1d88ae2a7d30fa2ec096b8cdd25428b4ed3b62296708ebc45d93ef232",
+    "aktual": false,
+    "awal_arsip": false,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_05.jpg",
+    "mime": "image/jpeg",
+    "sha256": "f2832bcd4534d293d95f9e3cf35026819d14130509133404198e9e5a2a5b325e",
+    "aktual": false,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_06.webp",
+    "mime": "image/webp",
+    "sha256": "e1c3f5cdc19233f2999155e6c9e5f9bc44cbbf9d4f998aa6c1cfe1d195ba0b16",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_07.webp",
+    "mime": "image/webp",
+    "sha256": "44b148487fec014ef1200546183a9ba9dbe0751bb679e91bb506ea2693162e9e",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_08.jpg",
+    "mime": "image/jpeg",
+    "sha256": "51e8b91261adccbf8c5812df325659ddbbfd971e799d8c869e17c87abaa12e0b",
+    "aktual": false,
+    "awal_arsip": true,
+    "v4_arsip": false
+  },
+  {
+    "foto": "foto_09.jpg",
+    "mime": "image/mpo",
+    "sha256": "8f6281bd99020a5c834e1d02c10710efa116d3152f79969d37fdc01976db7b66",
+    "aktual": true,
+    "awal_arsip": false,
+    "v4_arsip": false
+  },
+  {
+    "foto": "foto_10.jpg",
+    "mime": "image/jpeg",
+    "sha256": "ddbd834ef8c38cd2930fca466a647b4170a5d497bff8b14642897e4726924218",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_11.png",
+    "mime": "image/png",
+    "sha256": "3caa087efcbfaf6f9da473d0216412593fa511231b7aed905ef6b3a014422ac2",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_12.jpg",
+    "mime": "image/jpeg",
+    "sha256": "4165ae51401fdc005f857d2e794ce769a4ef78646c5aa716e61d0a4d01f15ced",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_13.jpg",
+    "mime": "image/jpeg",
+    "sha256": "917a26f0dbbe70a32fc2cd47cc02fe241ace11078fd88976ce786efdc04aedc0",
+    "aktual": false,
+    "awal_arsip": false,
+    "v4_arsip": false
+  },
+  {
+    "foto": "foto_14.webp",
+    "mime": "image/webp",
+    "sha256": "57cfab952a7f472f632064b26baf49e957571cefed6cfcd01b1073172299c419",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": false
+  },
+  {
+    "foto": "foto_15.webp",
+    "mime": "image/webp",
+    "sha256": "a29fbbe94c5a5274a3ed16f617ffa8f7889dfc7fd355264e3a8aa9dc268d5664",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  },
+  {
+    "foto": "foto_16.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d78862120f35027bfc242ba1eca5b17c37dcac45e8491c58fb072b975622f169",
+    "aktual": false,
+    "awal_arsip": true,
+    "v4_arsip": false
+  },
+  {
+    "foto": "foto_17.jpg",
+    "mime": "image/jpeg",
+    "sha256": "2c0af364014e90b4d2a13d12fb365f81ef156c6848e59e2d30090e66df46d1f5",
+    "aktual": true,
+    "awal_arsip": true,
+    "v4_arsip": true
+  }
+]

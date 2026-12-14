@@ -1,0 +1,394 @@
+[
+  {
+    "foto": "foto_01.jpg",
+    "nama_asli": "foto baru 1.jpg",
+    "mime": "image/jpeg",
+    "sha256": "150b41eea034b217814b07f53a82b070d0801c867fdcd8ab0e4f3ee7d36c5119",
+    "aktual": true
+  },
+  {
+    "foto": "foto_02.jpg",
+    "nama_asli": "foto baru 102847.jpg",
+    "mime": "image/jpeg",
+    "sha256": "7840199dc058ce66e0569b8df418189a3049c343ab3b91f7d9389977e9fc8df3",
+    "aktual": true
+  },
+  {
+    "foto": "foto_03.jpg",
+    "nama_asli": "foto baru 109412984.jpg",
+    "mime": "image/jpeg",
+    "sha256": "913f64d7232a00d59d3d768e94ff5e4481e1a05673a88920e5c83798202d97c2",
+    "aktual": true
+  },
+  {
+    "foto": "foto_04.jpg",
+    "nama_asli": "foto baru 1209847.jpg",
+    "mime": "image/jpeg",
+    "sha256": "eb22a6cb242b25ccc151ad95ba9eeda71a5f4451c087deca5d7afab8708074a9",
+    "aktual": true
+  },
+  {
+    "foto": "foto_05.jpg",
+    "nama_asli": "foto baru 123871.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e16c73ef07178bf9f4cc49c0f785142a01a3d27a79e760e00aa2d27442097912",
+    "aktual": true
+  },
+  {
+    "foto": "foto_06.jpg",
+    "nama_asli": "foto baru 12476.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e469dadf9990ba012e5994890b934f1f83a3421ea939f1280f08cb866530e6eb",
+    "aktual": true
+  },
+  {
+    "foto": "foto_07.jpg",
+    "nama_asli": "foto baru 1283496.jpg",
+    "mime": "image/jpeg",
+    "sha256": "062577c498daad1cdc6d9e1c8697cd7ee4a378c06ebaf787f139eb7547eff5e2",
+    "aktual": true
+  },
+  {
+    "foto": "foto_08.jpg",
+    "nama_asli": "foto baru 1284198.jpg",
+    "mime": "image/jpeg",
+    "sha256": "6b4b77aeddf4aa6a1abb03ce8979e6bde7bcc4148c7c566ecccf0c8101e4fb68",
+    "aktual": true
+  },
+  {
+    "foto": "foto_09.jpg",
+    "nama_asli": "foto baru 1284y.jpg",
+    "mime": "image/jpeg",
+    "sha256": "0a09be89da7a84a302330f76f73264d9a801492d41038d949006785930ac29d8",
+    "aktual": true
+  },
+  {
+    "foto": "foto_10.jpg",
+    "nama_asli": "foto baru 129862.jpg",
+    "mime": "image/jpeg",
+    "sha256": "835fb3161631b34b57686973b123c60aeb45b5a184a6b0a4a618e2ad818b46cd",
+    "aktual": true
+  },
+  {
+    "foto": "foto_11.jpg",
+    "nama_asli": "foto baru 1731256.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e26a2c839320308897f0cee007e0027bb18edf47877018b45886469add56769d",
+    "aktual": true
+  },
+  {
+    "foto": "foto_12.jpg",
+    "nama_asli": "foto baru 174267.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d57c049f1a34dd5f79616dbd102ae97ada0707e93ce94b676f21fb820dd6a492",
+    "aktual": true
+  },
+  {
+    "foto": "foto_13.jpg",
+    "nama_asli": "foto baru 17821747126.jpg",
+    "mime": "image/jpeg",
+    "sha256": "46fbfe54b6b07dffe09abd141299534c3c4cbcd6ea34e4b6f2518063b7ba1c5f",
+    "aktual": true
+  },
+  {
+    "foto": "foto_14.jpg",
+    "nama_asli": "foto baru 17845.jpg",
+    "mime": "image/jpeg",
+    "sha256": "05225c974df20d12da378b10733d26f32b9278f1736206bd5ece130fd99defb6",
+    "aktual": true
+  },
+  {
+    "foto": "foto_15.jpg",
+    "nama_asli": "foto baru 18471286.jpg",
+    "mime": "image/jpeg",
+    "sha256": "4b6584c356b87a2f97acdc1a648e9616f8fca74a02ee75a523565567c4d4abf1",
+    "aktual": true
+  },
+  {
+    "foto": "foto_16.jpg",
+    "nama_asli": "foto baru 187326.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e69899795dd1c8cf1ed87d957f687b04a3f76a427bd5b3854687ca5bcc514ab8",
+    "aktual": true
+  },
+  {
+    "foto": "foto_17.jpg",
+    "nama_asli": "foto baru 1874678.jpg",
+    "mime": "image/jpeg",
+    "sha256": "14347f98dccbb2fae2db6e2ac1daab1af7cbb00f666a39c2ea47950f2c211e21",
+    "aktual": true
+  },
+  {
+    "foto": "foto_18.jpg",
+    "nama_asli": "foto baru 19246651.jpg",
+    "mime": "image/jpeg",
+    "sha256": "9e226838e3de8baa47cfd73a3730d08d40162a3c58fa4605dccf86e072393c73",
+    "aktual": true
+  },
+  {
+    "foto": "foto_20.jpg",
+    "nama_asli": "foto baru 198264.jpg",
+    "mime": "image/jpeg",
+    "sha256": "cd2bfa09ccfab38e21ff1e2a251d4eb2b331b8b69844afcc4867665262ab0120",
+    "aktual": true
+  },
+  {
+    "foto": "foto_21.jpg",
+    "nama_asli": "foto baru 1i476.jpg",
+    "mime": "image/jpeg",
+    "sha256": "759f494e9dd82bcb8fcf33ca56956147e1c7f217d64d95f936396f558c02d276",
+    "aktual": true
+  },
+  {
+    "foto": "foto_22.jpg",
+    "nama_asli": "foto baru 1y12y4.jpg",
+    "mime": "image/jpeg",
+    "sha256": "890393d8cd3690629b2de259e48fb811b46b0901d33dc2c366f1848e60ecb9a6",
+    "aktual": true
+  },
+  {
+    "foto": "foto_23.jpg",
+    "nama_asli": "foto baru 2.jpg",
+    "mime": "image/jpeg",
+    "sha256": "3b5882498a815be750db0d861e1fbec24f5bcc9f3e9bc803040c62c0327217a8",
+    "aktual": true
+  },
+  {
+    "foto": "foto_24.jpg",
+    "nama_asli": "foto baru 27356.jpg",
+    "mime": "image/jpeg",
+    "sha256": "1a3464294f54a839b4593497e3d1d116ce1a4d78569c5f5130a875727f91b09c",
+    "aktual": true
+  },
+  {
+    "foto": "foto_25.jpg",
+    "nama_asli": "foto baru 281764.jpg",
+    "mime": "image/jpeg",
+    "sha256": "3f4ae3f33d0b6f9dba13f1346fd7ef67577582e84e3de130fbe2f0d8245414ec",
+    "aktual": true
+  },
+  {
+    "foto": "foto_26.jpg",
+    "nama_asli": "foto baru 3.jpg",
+    "mime": "image/jpeg",
+    "sha256": "28885276c0df6cce330819bbe4514004165bc2a51c51d017b7fe251d565a8ee6",
+    "aktual": true
+  },
+  {
+    "foto": "foto_27.jpg",
+    "nama_asli": "foto baru 3165w.jpg",
+    "mime": "image/jpeg",
+    "sha256": "f301b23e8623c0c5b5a93864854f5af6d9147184a4c29a30b356c2bcd2416713",
+    "aktual": true
+  },
+  {
+    "foto": "foto_28.jpg",
+    "nama_asli": "foto baru 324535.jpg",
+    "mime": "image/jpeg",
+    "sha256": "81b891cd15b97adca4a1d71fee1afbd79f4ccc1e379f23c01ef3b9ef124d5fab",
+    "aktual": true
+  },
+  {
+    "foto": "foto_29.jpg",
+    "nama_asli": "foto baru 32456.jpg",
+    "mime": "image/jpeg",
+    "sha256": "c80619d855a3b113b966e0e5de3ccdecc4f431962a24c81cf03365594661a546",
+    "aktual": true
+  },
+  {
+    "foto": "foto_30.jpg",
+    "nama_asli": "foto baru 3785436.jpg",
+    "mime": "image/jpeg",
+    "sha256": "99242b7ea1e1efd00e733e83dc3d51d71fcdffe10558b3b35525df95048a556f",
+    "aktual": true
+  },
+  {
+    "foto": "foto_31.jpg",
+    "nama_asli": "foto baru 3845634876.jpg",
+    "mime": "image/jpeg",
+    "sha256": "5c17b61b90e551031b3e540396f22a0a544a9e54eb3c314e0248c75f56f20cc5",
+    "aktual": true
+  },
+  {
+    "foto": "foto_32.jpg",
+    "nama_asli": "foto baru 4.jpg",
+    "mime": "image/jpeg",
+    "sha256": "306a1032e5dad4f33719863416f76a95e954b217b83328b9ddde087039f7fcf6",
+    "aktual": true
+  },
+  {
+    "foto": "foto_33.jpg",
+    "nama_asli": "foto baru 43542.jpg",
+    "mime": "image/jpeg",
+    "sha256": "29ee9af663d4f953faafe91b9fae659c3a62a5bb5dee8de14f07aed98a8cd0d1",
+    "aktual": true
+  },
+  {
+    "foto": "foto_34.jpg",
+    "nama_asli": "foto baru 43621.jpg",
+    "mime": "image/jpeg",
+    "sha256": "370693b273d03252f4449bb9eaf51ed47d1545cf1a29e60ec83c36d206e77180",
+    "aktual": true
+  },
+  {
+    "foto": "foto_35.jpg",
+    "nama_asli": "foto baru 43679.jpg",
+    "mime": "image/jpeg",
+    "sha256": "26bdbe7f75ed9c2a1b525f90fc7b90569301de51753fd7d47ceaedf3b263183f",
+    "aktual": false
+  },
+  {
+    "foto": "foto_36.jpg",
+    "nama_asli": "foto baru 43725.jpg",
+    "mime": "image/jpeg",
+    "sha256": "24c243a8d74e6ebfb49f2d088d4abc7679539514cc7daf118bd885c527df3783",
+    "aktual": true
+  },
+  {
+    "foto": "foto_37.jpg",
+    "nama_asli": "foto baru 4378843.jpg",
+    "mime": "image/jpeg",
+    "sha256": "cc482402032097ccdebaaa9785876b2c4487926c40f81ec30edd54c462f94dfe",
+    "aktual": true
+  },
+  {
+    "foto": "foto_38.jpg",
+    "nama_asli": "foto baru 47234623.jpg",
+    "mime": "image/jpeg",
+    "sha256": "4c7b28b41898197efcdbc35cd8330b79961769c9b6637354150a5289fe94de2c",
+    "aktual": true
+  },
+  {
+    "foto": "foto_39.jpg",
+    "nama_asli": "foto baru 47323.jpg",
+    "mime": "image/jpeg",
+    "sha256": "56c4ea9d2a03fc485f01b6f46701fc51ca3dc2a87a68fc4863fec4410e46c55b",
+    "aktual": true
+  },
+  {
+    "foto": "foto_40.jpg",
+    "nama_asli": "foto baru 489236.jpg",
+    "mime": "image/jpeg",
+    "sha256": "c8925549136265ba7d567c05f517b5008a17e783b3dcf6615cc9434bd9719c1a",
+    "aktual": true
+  },
+  {
+    "foto": "foto_41.jpg",
+    "nama_asli": "foto baru 48967546.jpg",
+    "mime": "image/jpeg",
+    "sha256": "5fd00eafdd372a479345c007a4deb755df1752935260db9fca7c4676d7f89560",
+    "aktual": true
+  },
+  {
+    "foto": "foto_42.jpg",
+    "nama_asli": "foto baru 49385.jpg",
+    "mime": "image/jpeg",
+    "sha256": "fbc9bbe0074ac6185d85b7a0aa44ffe946fb5df26b00d75eadbb72e012f74e33",
+    "aktual": true
+  },
+  {
+    "foto": "foto_43.jpg",
+    "nama_asli": "foto baru 496739.jpg",
+    "mime": "image/jpeg",
+    "sha256": "5f7b6d1c3e9aff7469c0abf3779e9ebd38fa8f5404176a8f516b62e80c2346ca",
+    "aktual": true
+  },
+  {
+    "foto": "foto_44.jpg",
+    "nama_asli": "foto baru 548969.jpg",
+    "mime": "image/jpeg",
+    "sha256": "4f3794e275234db790c9185f21d0c7bd6830b63190cf5905007e04981d97a7c9",
+    "aktual": true
+  },
+  {
+    "foto": "foto_45.jpg",
+    "nama_asli": "foto baru 5673465784.jpg",
+    "mime": "image/jpeg",
+    "sha256": "9049a35c47aeae98eb975750356ba6ed9f063fe06d9bf524fc500b88d1b57b64",
+    "aktual": true
+  },
+  {
+    "foto": "foto_46.jpg",
+    "nama_asli": "foto baru 71647832647.jpg",
+    "mime": "image/jpeg",
+    "sha256": "56284b0d5da51c5ae4e7b5263d209482b63a56adfea48d282073111dbcd48268",
+    "aktual": true
+  },
+  {
+    "foto": "foto_47.jpg",
+    "nama_asli": "foto baru 73258.jpg",
+    "mime": "image/jpeg",
+    "sha256": "664f928eca832fa82de99cf8fbc7f7ecf20dc77068410042d287eaf78b34459c",
+    "aktual": null
+  },
+  {
+    "foto": "foto_48.jpg",
+    "nama_asli": "foto baru 75875.jpg",
+    "mime": "image/jpeg",
+    "sha256": "4666f40747030a45c660fb8d663226b063b3186c9965ae50d8adf7ee7d781fcd",
+    "aktual": true
+  },
+  {
+    "foto": "foto_49.jpg",
+    "nama_asli": "foto baru 8346.jpg",
+    "mime": "image/jpeg",
+    "sha256": "52d234a12d56e958cd8800247d8137ad9c4ac08a0619e5f3c526de935aaca1e4",
+    "aktual": true
+  },
+  {
+    "foto": "foto_50.jpg",
+    "nama_asli": "foto baru 853427.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d0528e48fc3bdeeef0d3d39365371a2f747623cad2d3d61cba358ace12118359",
+    "aktual": true
+  },
+  {
+    "foto": "foto_51.jpg",
+    "nama_asli": "foto baru 85469.jpg",
+    "mime": "image/jpeg",
+    "sha256": "a104acdbf304e83d9c692d1c7a11b4e79307099f87287e699647227cbdd0ba16",
+    "aktual": true
+  },
+  {
+    "foto": "foto_52.jpg",
+    "nama_asli": "foto baru 8653486.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d111db7bf815f358bc4ab948497bcce0daa8f0c2c69e8916ec8a71d127615057",
+    "aktual": true
+  },
+  {
+    "foto": "foto_53.jpg",
+    "nama_asli": "foto baru 87523.jpg",
+    "mime": "image/jpeg",
+    "sha256": "254ff740f4c188d4bc8c5032bc8e99239a7d58130fc33934a8b6bb52d7817ffe",
+    "aktual": true
+  },
+  {
+    "foto": "foto_54.jpg",
+    "nama_asli": "foto baru 8934768438.jpg",
+    "mime": "image/jpeg",
+    "sha256": "ad82441a926fbbc57206e7d8d16777afba346e458d998b64da4057a2be4423fe",
+    "aktual": true
+  },
+  {
+    "foto": "foto_55.jpg",
+    "nama_asli": "foto baru 9032758.jpg",
+    "mime": "image/jpeg",
+    "sha256": "02ebc5614b8c5efb9a773b13ece033711443440b5a089f56598c649e7f9a26de",
+    "aktual": true
+  },
+  {
+    "foto": "foto_56.jpg",
+    "nama_asli": "foto baru 9408523.jpg",
+    "mime": "image/jpeg",
+    "sha256": "80605944a7df6d0dbf9110b0ead143340d9d1b9f618a70ccb111be8039264517",
+    "aktual": true
+  },
+  {
+    "foto": "foto_57.jpg",
+    "nama_asli": "foto baru 9834689.jpg",
+    "mime": "image/jpeg",
+    "sha256": "a3f1366a842bbdcd236e9ca9b5124bb75e824215ab280bd7037c7cb95708297a",
+    "aktual": true
+  }
+]

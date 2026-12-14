@@ -1,0 +1,441 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prediksi": [
+    {
+      "foto": "foto_01.jpg",
+      "sha256": "150b41eea034b217814b07f53a82b070d0801c867fdcd8ab0e4f3ee7d36c5119",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:15.774923+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_02.jpg",
+      "sha256": "7840199dc058ce66e0569b8df418189a3049c343ab3b91f7d9389977e9fc8df3",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:21.939088+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_03.jpg",
+      "sha256": "913f64d7232a00d59d3d768e94ff5e4481e1a05673a88920e5c83798202d97c2",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:24.801759+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_04.jpg",
+      "sha256": "eb22a6cb242b25ccc151ad95ba9eeda71a5f4451c087deca5d7afab8708074a9",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:27.924080+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_05.jpg",
+      "sha256": "e16c73ef07178bf9f4cc49c0f785142a01a3d27a79e760e00aa2d27442097912",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:30.733067+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_06.jpg",
+      "sha256": "e469dadf9990ba012e5994890b934f1f83a3421ea939f1280f08cb866530e6eb",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:32.836442+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_07.jpg",
+      "sha256": "062577c498daad1cdc6d9e1c8697cd7ee4a378c06ebaf787f139eb7547eff5e2",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:35.887271+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_08.jpg",
+      "sha256": "6b4b77aeddf4aa6a1abb03ce8979e6bde7bcc4148c7c566ecccf0c8101e4fb68",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:41.441645+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_09.jpg",
+      "sha256": "0a09be89da7a84a302330f76f73264d9a801492d41038d949006785930ac29d8",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:46.999486+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_10.jpg",
+      "sha256": "835fb3161631b34b57686973b123c60aeb45b5a184a6b0a4a618e2ad818b46cd",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:50.635658+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_11.jpg",
+      "sha256": "e26a2c839320308897f0cee007e0027bb18edf47877018b45886469add56769d",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:53.304511+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_12.jpg",
+      "sha256": "d57c049f1a34dd5f79616dbd102ae97ada0707e93ce94b676f21fb820dd6a492",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:13:59.517000+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_13.jpg",
+      "sha256": "46fbfe54b6b07dffe09abd141299534c3c4cbcd6ea34e4b6f2518063b7ba1c5f",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:05.140728+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_14.jpg",
+      "sha256": "05225c974df20d12da378b10733d26f32b9278f1736206bd5ece130fd99defb6",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:10.131901+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_15.jpg",
+      "sha256": "4b6584c356b87a2f97acdc1a648e9616f8fca74a02ee75a523565567c4d4abf1",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:14:12.721723+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_16.jpg",
+      "sha256": "e69899795dd1c8cf1ed87d957f687b04a3f76a427bd5b3854687ca5bcc514ab8",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:18.055825+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_17.jpg",
+      "sha256": "14347f98dccbb2fae2db6e2ac1daab1af7cbb00f666a39c2ea47950f2c211e21",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:24.191724+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_18.jpg",
+      "sha256": "9e226838e3de8baa47cfd73a3730d08d40162a3c58fa4605dccf86e072393c73",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:32.255397+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_20.jpg",
+      "sha256": "cd2bfa09ccfab38e21ff1e2a251d4eb2b331b8b69844afcc4867665262ab0120",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:37.711715+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_21.jpg",
+      "sha256": "759f494e9dd82bcb8fcf33ca56956147e1c7f217d64d95f936396f558c02d276",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:40.590022+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_22.jpg",
+      "sha256": "890393d8cd3690629b2de259e48fb811b46b0901d33dc2c366f1848e60ecb9a6",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:45.227511+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_23.jpg",
+      "sha256": "3b5882498a815be750db0d861e1fbec24f5bcc9f3e9bc803040c62c0327217a8",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:52.168332+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_24.jpg",
+      "sha256": "1a3464294f54a839b4593497e3d1d116ce1a4d78569c5f5130a875727f91b09c",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:14:58.803980+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_25.jpg",
+      "sha256": "3f4ae3f33d0b6f9dba13f1346fd7ef67577582e84e3de130fbe2f0d8245414ec",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:03.103842+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_26.jpg",
+      "sha256": "28885276c0df6cce330819bbe4514004165bc2a51c51d017b7fe251d565a8ee6",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:11.538931+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_27.jpg",
+      "sha256": "f301b23e8623c0c5b5a93864854f5af6d9147184a4c29a30b356c2bcd2416713",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:17.850533+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_28.jpg",
+      "sha256": "81b891cd15b97adca4a1d71fee1afbd79f4ccc1e379f23c01ef3b9ef124d5fab",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:24.618136+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_29.jpg",
+      "sha256": "c80619d855a3b113b966e0e5de3ccdecc4f431962a24c81cf03365594661a546",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:27.190411+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_30.jpg",
+      "sha256": "99242b7ea1e1efd00e733e83dc3d51d71fcdffe10558b3b35525df95048a556f",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:30.392326+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_31.jpg",
+      "sha256": "5c17b61b90e551031b3e540396f22a0a544a9e54eb3c314e0248c75f56f20cc5",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:34.148899+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_32.jpg",
+      "sha256": "306a1032e5dad4f33719863416f76a95e954b217b83328b9ddde087039f7fcf6",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:38.328825+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_33.jpg",
+      "sha256": "29ee9af663d4f953faafe91b9fae659c3a62a5bb5dee8de14f07aed98a8cd0d1",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:42.833433+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_34.jpg",
+      "sha256": "370693b273d03252f4449bb9eaf51ed47d1545cf1a29e60ec83c36d206e77180",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:46.634127+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_35.jpg",
+      "sha256": "26bdbe7f75ed9c2a1b525f90fc7b90569301de51753fd7d47ceaedf3b263183f",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:15:49.786298+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_36.jpg",
+      "sha256": "24c243a8d74e6ebfb49f2d088d4abc7679539514cc7daf118bd885c527df3783",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:15:52.039846+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_37.jpg",
+      "sha256": "cc482402032097ccdebaaa9785876b2c4487926c40f81ec30edd54c462f94dfe",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:15:59.005750+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_38.jpg",
+      "sha256": "4c7b28b41898197efcdbc35cd8330b79961769c9b6637354150a5289fe94de2c",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:02.905506+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_39.jpg",
+      "sha256": "56c4ea9d2a03fc485f01b6f46701fc51ca3dc2a87a68fc4863fec4410e46c55b",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:05.568436+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_40.jpg",
+      "sha256": "c8925549136265ba7d567c05f517b5008a17e783b3dcf6615cc9434bd9719c1a",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:08.435118+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_41.jpg",
+      "sha256": "5fd00eafdd372a479345c007a4deb755df1752935260db9fca7c4676d7f89560",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:10.726077+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_42.jpg",
+      "sha256": "fbc9bbe0074ac6185d85b7a0aa44ffe946fb5df26b00d75eadbb72e012f74e33",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:14.143365+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_43.jpg",
+      "sha256": "5f7b6d1c3e9aff7469c0abf3779e9ebd38fa8f5404176a8f516b62e80c2346ca",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:17.316651+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_44.jpg",
+      "sha256": "4f3794e275234db790c9185f21d0c7bd6830b63190cf5905007e04981d97a7c9",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:21.339124+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_45.jpg",
+      "sha256": "9049a35c47aeae98eb975750356ba6ed9f063fe06d9bf524fc500b88d1b57b64",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:25.733730+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_46.jpg",
+      "sha256": "56284b0d5da51c5ae4e7b5263d209482b63a56adfea48d282073111dbcd48268",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:27.740301+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_48.jpg",
+      "sha256": "4666f40747030a45c660fb8d663226b063b3186c9965ae50d8adf7ee7d781fcd",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:33.624222+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_49.jpg",
+      "sha256": "52d234a12d56e958cd8800247d8137ad9c4ac08a0619e5f3c526de935aaca1e4",
+      "status": "ok",
+      "waktu_utc": "2026-12-07T14:16:43.032683+00:00",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_50.jpg",
+      "sha256": "d0528e48fc3bdeeef0d3d39365371a2f747623cad2d3d61cba358ace12118359",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:16:50.095014+00:00",
+      "galat": "ReadTimeout"
+    },
+    {
+      "foto": "foto_51.jpg",
+      "sha256": "a104acdbf304e83d9c692d1c7a11b4e79307099f87287e699647227cbdd0ba16",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:20.799770+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_52.jpg",
+      "sha256": "d111db7bf815f358bc4ab948497bcce0daa8f0c2c69e8916ec8a71d127615057",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:25.879589+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_53.jpg",
+      "sha256": "254ff740f4c188d4bc8c5032bc8e99239a7d58130fc33934a8b6bb52d7817ffe",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:28.760984+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_54.jpg",
+      "sha256": "ad82441a926fbbc57206e7d8d16777afba346e458d998b64da4057a2be4423fe",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:31.587914+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_55.jpg",
+      "sha256": "02ebc5614b8c5efb9a773b13ece033711443440b5a089f56598c649e7f9a26de",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:35.619832+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_56.jpg",
+      "sha256": "80605944a7df6d0dbf9110b0ead143340d9d1b9f618a70ccb111be8039264517",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:38.708869+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_57.jpg",
+      "sha256": "a3f1366a842bbdcd236e9ca9b5124bb75e824215ab280bd7037c7cb95708297a",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:42.853521+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    },
+    {
+      "foto": "foto_35.jpg",
+      "sha256": "26bdbe7f75ed9c2a1b525f90fc7b90569301de51753fd7d47ceaedf3b263183f",
+      "status": "gagal",
+      "waktu_utc": "2026-12-07T14:18:51.834132+00:00",
+      "galat": "Gemini HTTP 503 UNAVAILABLE"
+    }
+  ]
+}

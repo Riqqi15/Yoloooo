@@ -1,0 +1,154 @@
+{
+  "eksperimen": {
+    "protokol": "7d9c2810d9705ea731cee623032c966f972aedb24a01bbf7a9f8173abea490f2",
+    "foto": [
+      "6e67dae7feddd956b62e7661304716d2428e578045b00b5da8571f44f003bf2c",
+      "e1b84780011a136382d1b3d1f7a8ee12800322981b7ad30852901f8dd23b6f47",
+      "885311125ddf800a3fb13dd000e4694d6ad5f70d4be772153c1a4d6f7e61fdc7",
+      "2b9980a1d88ae2a7d30fa2ec096b8cdd25428b4ed3b62296708ebc45d93ef232",
+      "f2832bcd4534d293d95f9e3cf35026819d14130509133404198e9e5a2a5b325e",
+      "e1c3f5cdc19233f2999155e6c9e5f9bc44cbbf9d4f998aa6c1cfe1d195ba0b16",
+      "44b148487fec014ef1200546183a9ba9dbe0751bb679e91bb506ea2693162e9e",
+      "51e8b91261adccbf8c5812df325659ddbbfd971e799d8c869e17c87abaa12e0b",
+      "8f6281bd99020a5c834e1d02c10710efa116d3152f79969d37fdc01976db7b66",
+      "ddbd834ef8c38cd2930fca466a647b4170a5d497bff8b14642897e4726924218",
+      "3caa087efcbfaf6f9da473d0216412593fa511231b7aed905ef6b3a014422ac2",
+      "4165ae51401fdc005f857d2e794ce769a4ef78646c5aa716e61d0a4d01f15ced",
+      "917a26f0dbbe70a32fc2cd47cc02fe241ace11078fd88976ce786efdc04aedc0",
+      "57cfab952a7f472f632064b26baf49e957571cefed6cfcd01b1073172299c419",
+      "a29fbbe94c5a5274a3ed16f617ffa8f7889dfc7fd355264e3a8aa9dc268d5664",
+      "d78862120f35027bfc242ba1eca5b17c37dcac45e8491c58fb072b975622f169",
+      "2c0af364014e90b4d2a13d12fb365f81ef156c6848e59e2d30090e66df46d1f5"
+    ],
+    "model": "gemini-3.5-flash-lite"
+  },
+  "permintaan": [
+    {
+      "foto": "foto_01.jpg",
+      "waktu_utc": "2026-12-05T10:17:59.765005+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_02.jpg",
+      "waktu_utc": "2026-12-05T10:18:04.674228+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_03.jpg",
+      "waktu_utc": "2026-12-05T10:18:07.537832+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_04.jpg",
+      "waktu_utc": "2026-12-05T10:18:10.187184+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_05.jpg",
+      "waktu_utc": "2026-12-05T10:18:12.554370+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_06.webp",
+      "waktu_utc": "2026-12-05T10:18:15.768375+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_07.webp",
+      "waktu_utc": "2026-12-05T10:18:19.297964+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_08.jpg",
+      "waktu_utc": "2026-12-05T10:18:23.410952+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_09.jpg",
+      "waktu_utc": "2026-12-05T10:18:29.932240+00:00",
+      "status": "gagal",
+      "prediksi": null,
+      "galat": "Gemini HTTP 400 INVALID_ARGUMENT"
+    },
+    {
+      "foto": "foto_10.jpg",
+      "waktu_utc": "2026-12-05T10:19:15.231027+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_11.png",
+      "waktu_utc": "2026-12-05T10:19:20.415699+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_12.jpg",
+      "waktu_utc": "2026-12-05T10:19:23.525578+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_13.jpg",
+      "waktu_utc": "2026-12-05T10:19:29.747666+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_14.webp",
+      "waktu_utc": "2026-12-05T10:19:41.838993+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_15.webp",
+      "waktu_utc": "2026-12-05T10:19:44.953485+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_16.jpg",
+      "waktu_utc": "2026-12-05T10:19:48.300669+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_17.jpg",
+      "waktu_utc": "2026-12-05T10:19:58.586914+00:00",
+      "status": "ok",
+      "prediksi": false,
+      "versi": "gemini-3.5-flash-lite"
+    },
+    {
+      "foto": "foto_09.jpg",
+      "waktu_utc": "2026-12-05T10:21:41.722351+00:00",
+      "status": "ok",
+      "prediksi": true,
+      "konversi": "MPO bingkai utama ke JPEG, resolusi asli, kualitas 95",
+      "versi": "gemini-3.5-flash-lite"
+    }
+  ]
+}
