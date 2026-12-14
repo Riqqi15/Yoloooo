@@ -352,7 +352,7 @@ def parse_args() -> argparse.Namespace:
 
 def run(args: argparse.Namespace) -> int:
     if args.command == "prepare":
-        return prepare(args.report, args.manifest)
+        return prepare(resolve_cli_path(args.report), args.manifest)
     if args.command == "review":
         print(
             json.dumps(

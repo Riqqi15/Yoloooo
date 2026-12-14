@@ -502,13 +502,15 @@ def run(args: argparse.Namespace) -> int:
             args.manifest, args.annotations_dir, args.review_manifest, args.taxonomy, protected, True
         )
         if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+            output_path = resolve_cli_path(args.output)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return int(not result["training_ready"])
     if args.command == "render":
-        result = render_qa(args.manifest, args.annotations_dir, args.output_dir, args.taxonomy, args.review_manifest)
-        print(json.dumps({"images": len(result["items"]), "output": str(args.output_dir)}, indent=2))
+        output_dir = resolve_cli_path(args.output_dir)
+        result = render_qa(args.manifest, args.annotations_dir, output_dir, args.taxonomy, args.review_manifest)
+        print(json.dumps({"images": len(result["items"]), "output": str(output_dir)}, indent=2))
         return 0
     if args.command in {"review", "ambiguous"}:
         mark_review(
@@ -522,8 +524,9 @@ def run(args: argparse.Namespace) -> int:
         )
         print(f"recorded {args.command} for {len(args.samples)} sample(s)")
         return 0
+    output_dir = resolve_cli_path(args.output_dir)
     result = export_yolo(
-        args.manifest, args.annotations_dir, args.review_manifest, args.taxonomy, protected, args.output_dir
+        args.manifest, args.annotations_dir, args.review_manifest, args.taxonomy, protected, output_dir
     )
     print(json.dumps({"samples": len(result["samples"]), "output": str(args.output_dir)}, indent=2))
     return 0
